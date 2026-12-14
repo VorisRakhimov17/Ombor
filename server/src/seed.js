@@ -6,6 +6,21 @@ import { writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { pool, tx } from './db.js';
 
+const CATEGORY_LIST = [
+  ['Krossovkalar', 'krossovkalar'], ['Etiklar', 'etiklar'], ['Tuflilar', 'tuflilar'],
+  ['Sandal va shippaklar', 'sandallar'], ['Bolalar uchun', 'bolalar'], ['Sport', 'sport'],
+];
+
+// Serverda (production) faqat kategoriyalar qo'shiladi: sinov hisoblari va soxta savdo yaratilmaydi
+if (process.env.NODE_ENV === 'production') {
+  for (const [i, [name, slug]] of CATEGORY_LIST.entries()) {
+    await pool.query('INSERT INTO categories(name,slug,sort) VALUES($1,$2,$3) ON CONFLICT (slug) DO NOTHING', [name, slug, i]);
+  }
+  console.log('Production: kategoriyalar tayyor (namuna hisoblar yaratilmadi).');
+  await pool.end();
+  process.exit(0);
+}
+
 const force = process.argv.includes('--force');
 const { rows: [{ n }] } = await pool.query('SELECT COUNT(*)::int AS n FROM users');
 if (n && !force) {
@@ -67,10 +82,7 @@ const PAL = {
 };
 
 /* ---------- Ma'lumotlar ---------- */
-const CATS = [
-  ['Krossovkalar', 'krossovkalar'], ['Etiklar', 'etiklar'], ['Tuflilar', 'tuflilar'],
-  ['Sandal va shippaklar', 'sandallar'], ['Bolalar uchun', 'bolalar'], ['Sport', 'sport'],
-];
+const CATS = CATEGORY_LIST;
 const MEN = ['39', '40', '41', '42', '43', '44', '45'];
 const WOMEN = ['36', '37', '38', '39', '40', '41'];
 const KIDS = ['28', '29', '30', '31', '32', '33', '34', '35'];

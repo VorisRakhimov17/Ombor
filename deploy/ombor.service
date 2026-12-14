@@ -1,0 +1,20 @@
+[Unit]
+Description=Ombor marketplace (Node.js API + frontend)
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=ombor
+WorkingDirectory=/home/ombor/app/server
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node src/index.js
+Restart=always
+RestartSec=3
+# 1 GB xotirali serverda boshqa loyihaga joy qolsin
+Environment=NODE_OPTIONS=--max-old-space-size=256
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
