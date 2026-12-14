@@ -1,0 +1,107 @@
+[
+  {
+    "title": "Erkaklar krossovkasi Air Lite, to'r matoli",
+    "category": "krossovkalar", "brand": "Air Lite", "season": "bahor",
+    "price": 289000, "old_price": 339000, "cost_price": 195000,
+    "shape": "sneaker", "colors": ["oq", "qora"], "sizes": "men",
+    "description": "Yengil va nafas oladigan to'r mato, yumshoq EVA taglik. Kundalik yurish va sport uchun.\nUstki qismi: to'r mato + sun'iy charm\nTaglik: EVA, sirpanmaydi\nVazni: ~320 g (42-o'lcham)"
+  },
+  {
+    "title": "Kundalik krossovka Urban Run",
+    "category": "krossovkalar", "brand": "Urban", "season": "kuz",
+    "price": 319000, "cost_price": 215000,
+    "shape": "sneaker", "colors": ["kulrang", "qora"], "sizes": "men",
+    "description": "Shahar uchun zamonaviy krossovka: qalin, amortizatsiyali taglik va mustahkam tikuv.\nUstki qismi: zamsh qo'shimchali mato\nTaglik: rezina + EVA"
+  },
+  {
+    "title": "Ayollar krossovkasi Cloud, oppoq",
+    "category": "krossovkalar", "brand": "Cloud", "season": "bahor",
+    "price": 269000, "old_price": 299000, "cost_price": 178000,
+    "shape": "sneaker", "colors": ["oq", "pushti"], "sizes": "women",
+    "description": "Bulutdek yengil taglik, kun bo'yi oyoq charchamaydi. Jinsi va sport kiyimga birdek mos.\nUstki qismi: sun'iy charm\nIchki qismi: nafas oladigan mato"
+  },
+  {
+    "title": "Qishki erkaklar etigi Nord, ichi mo'ynali",
+    "category": "etiklar", "brand": "Nord", "season": "qish",
+    "price": 549000, "old_price": 629000, "cost_price": 385000,
+    "shape": "boot", "colors": ["jigarrang", "qora"], "sizes": "men",
+    "description": "−25 °C gacha issiq saqlaydi. Tabiiy charm, ichi qo'y junidan mo'yna, suv o'tkazmaydigan taglik.\nUstki qismi: tabiiy charm\nIchki qismi: tabiiy mo'yna\nTaglik: sovuqqa chidamli rezina"
+  },
+  {
+    "title": "Chelsi botinka, tabiiy charm",
+    "category": "etiklar", "brand": "Classic", "season": "kuz",
+    "price": 469000, "cost_price": 325000,
+    "shape": "boot", "colors": ["qora", "jigarrang"], "sizes": "men",
+    "description": "Rezina yonliklari bilan bog'ichsiz botinka — oson kiyiladi. Klassik va kundalik kiyimga mos.\nUstki qismi: tabiiy charm\nIchki qismi: charm\nTaglik: termoplastik rezina"
+  },
+  {
+    "title": "Ayollar qishki etigi Velvet",
+    "category": "etiklar", "brand": "Velvet", "season": "qish",
+    "price": 589000, "old_price": 679000, "cost_price": 415000,
+    "shape": "boot", "colors": ["qora", "bej"], "sizes": "women",
+    "description": "Nafis ko'rinish va issiqlik birga. Past, barqaror poshna, ichi yumshoq mo'yna.\nUstki qismi: zamsh\nIchki qismi: sun'iy mo'yna\nPoshna balandligi: 3 sm"
+  },
+  {
+    "title": "Klassik erkaklar tuflisi, tabiiy charm",
+    "category": "tuflilar", "brand": "Classic", "season": "all",
+    "price": 399000, "old_price": 449000, "cost_price": 275000,
+    "shape": "loafer", "colors": ["qora", "jigarrang"], "sizes": "men",
+    "description": "Ofis, to'y va bayramlar uchun. Butun yil kiyiladi. Qo'lda pardozlangan tabiiy charm.\nUstki qismi: tabiiy charm\nIchki qismi: charm\nTaglik: yengil poliuretan"
+  },
+  {
+    "title": "Mokasin Soft, zamsh",
+    "category": "tuflilar", "brand": "Soft", "season": "bahor",
+    "price": 259000, "cost_price": 172000,
+    "shape": "loafer", "colors": ["bej", "kok"], "sizes": "men",
+    "description": "Yumshoq zamshdan, egiluvchan taglik. Bahor va kuz uchun qulay, shim va shortikka mos.\nUstki qismi: tabiiy zamsh\nTaglik: rezina"
+  },
+  {
+    "title": "Ayollar tuflisi Lina, past poshna",
+    "category": "tuflilar", "brand": "Lina", "season": "bahor",
+    "price": 279000, "old_price": 329000, "cost_price": 186000,
+    "shape": "loafer", "colors": ["bej", "qora", "qizil"], "sizes": "women",
+    "description": "Ish va bayram uchun nafis tufli. 4 sm barqaror poshna, yumshoq ichki qavat.\nUstki qismi: ekocharm\nPoshna balandligi: 4 sm"
+  },
+  {
+    "title": "Erkaklar sandali Breeze",
+    "category": "sandallar", "brand": "Breeze", "season": "yoz",
+    "price": 149000, "cost_price": 96000,
+    "shape": "sandal", "colors": ["qora", "jigarrang"], "sizes": "men",
+    "description": "Yozgi issiqda qulay: yopishqoq bog'ichlar, ortopedik ichki taglik.\nUstki qismi: tabiiy charm tasmalar\nTaglik: yengil EVA"
+  },
+  {
+    "title": "Ayollar yozgi sandali Sora",
+    "category": "sandallar", "brand": "Sora", "season": "yoz",
+    "price": 129000, "old_price": 159000, "cost_price": 82000,
+    "shape": "sandal", "colors": ["bej", "oq"], "sizes": "women",
+    "description": "Yengil va chiroyli yozgi sandal. Dengiz, sayr va kundalik kiyim uchun.\nUstki qismi: ekocharm\nTaglik: yumshoq rezina"
+  },
+  {
+    "title": "Bolalar krossovkasi Jump, yopishqoqli",
+    "category": "bolalar", "brand": "Jump Kids", "season": "bahor",
+    "price": 159000, "cost_price": 99000,
+    "shape": "kids", "colors": ["kok", "pushti"], "sizes": "kids",
+    "description": "Bog'ich o'rniga yopishqoq — bola o'zi kiyib oladi. Mustahkam tumshuq, sirpanmaydigan taglik.\nUstki qismi: mato + ekocharm\nTaglik: rezina"
+  },
+  {
+    "title": "Bolalar qishki etigi Snow",
+    "category": "bolalar", "brand": "Snow Kids", "season": "qish",
+    "price": 239000, "old_price": 279000, "cost_price": 162000,
+    "shape": "boot", "colors": ["kok", "qizil"], "sizes": "kids",
+    "description": "Qor va loyga chidamli, ichi issiq mo'yna. Fermuar bilan oson kiyiladi.\nUstki qismi: suv o'tkazmaydigan mato\nIchki qismi: sun'iy mo'yna"
+  },
+  {
+    "title": "Yugurish krossovkasi Pace Pro",
+    "category": "sport", "brand": "Pace", "season": "bahor",
+    "price": 429000, "old_price": 499000, "cost_price": 292000,
+    "shape": "sneaker", "colors": ["kok", "qizil"], "sizes": "men",
+    "description": "Yugurish va mashg'ulot uchun: tovonda amortizatsiya, oyoqni mahkam ushlaydigan to'r.\nUstki qismi: to'r mato\nTaglik: ikki qatlamli EVA + rezina"
+  },
+  {
+    "title": "Trekking botinkasi Ridge",
+    "category": "sport", "brand": "Ridge", "season": "kuz",
+    "price": 519000, "old_price": 589000, "cost_price": 362000,
+    "shape": "boot", "colors": ["jigarrang", "kulrang"], "sizes": "men",
+    "description": "Tog' va sayohat uchun: to'piqni ushlab turadi, chuqur protektorli taglik, suvga chidamli.\nUstki qismi: zamsh + mato\nTaglik: rezina, chuqur protektor"
+  }
+]
