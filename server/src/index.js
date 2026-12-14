@@ -1,0 +1,50 @@
+import './env.js';
+import express from 'express';
+import cors from 'cors';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { optionalAuth } from './auth.js';
+import { HttpError } from './util.js';
+import authRoutes from './routes/auth.js';
+import catalogRoutes from './routes/catalog.js';
+import orderRoutes, { favorites } from './routes/orders.js';
+import supplierRoutes from './routes/supplier.js';
+
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+  console.error('Production rejimida JWT_SECRET majburiy.');
+  process.exit(1);
+}
+
+const app = express();
+app.disable('x-powered-by');
+app.use(cors());
+app.use(express.json({ limit: '1mb' }));
+
+const uploads = fileURLToPath(new URL('../uploads/', import.meta.url));
+app.use('/uploads', express.static(uploads, { maxAge: '30d' }));
+
+app.use('/api', optionalAuth);
+app.get('/api/health', (_req, res) => res.json({ ok: true }));
+app.use('/api/auth', authRoutes);
+app.use('/api', catalogRoutes);
+app.use('/api/orders', orderRoutes);
+app.use('/api/favorites', favorites);
+app.use('/api/supplier', supplierRoutes);
+app.use('/api', (_req, res) => res.status(404).json({ error: 'Topilmadi' }));
+
+// Production: tayyor frontendni shu server beradi
+const dist = fileURLToPath(new URL('../../client/dist/', import.meta.url));
+if (existsSync(dist)) {
+  app.use(express.static(dist));
+  app.get('*', (_req, res) => res.sendFile(dist + 'index.html'));
+}
+
+app.use((err, _req, res, _next) => {
+  if (err instanceof HttpError) return res.status(err.status).json({ error: err.message });
+  if (err?.code === 'LIMIT_FILE_SIZE') return res.status(400).json({ error: 'Rasm 5 MB dan katta' });
+  console.error(err);
+  res.status(500).json({ error: 'Serverda xatolik' });
+});
+
+const port = Number(process.env.PORT) || 4000;
+app.listen(port, () => console.log(`API: http://localhost:${port}`));

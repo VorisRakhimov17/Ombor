@@ -1,0 +1,23 @@
+{
+  "name": "ombor-market",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ombor — ta'minotchilar va xaridorlar uchun marketplace (Node.js + React + PostgreSQL)",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
+    "db:init": "node server/src/localdb.js init",
+    "db:start": "node server/src/localdb.js start",
+    "db:stop": "node server/src/localdb.js stop",
+    "db:migrate": "npm run migrate -w server",
+    "db:seed": "npm run seed -w server",
+    "build": "npm run build -w client",
+    "start": "npm start -w server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
