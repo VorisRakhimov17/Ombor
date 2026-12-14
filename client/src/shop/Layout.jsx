@@ -36,6 +36,15 @@ function Header() {
         </div>
       </div>
       <header className="hdr">
+        <div className="vip" aria-label="Xurshid aka uchun maxsus">
+          <span className="vip-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2.5l2.6 6.1 6.6.6-5 4.4 1.5 6.5L12 16.7 6.3 20.1l1.5-6.5-5-4.4 6.6-.6z" fill="currentColor" /></svg>
+          </span>
+          <span className="vip-text">
+            <small>Maxsus</small>
+            <b>Xurshid aka uchun</b>
+          </span>
+        </div>
         <div className="wrap">
           <div className="hdr-main">
             <Logo />
