@@ -5,15 +5,7 @@ import { Icon, LevyonokMark, Spinner } from './ui.jsx';
 import WarehouseArt from './WarehouseArt.jsx';
 import pkg from '../package.json';
 
-const FEATURES = [
-  ['in', 'Kirim', 'Yangi partiya o\'lcham va rang bo\'yicha bir necha soniyada omborga kiritiladi'],
-  ['out', 'Sotuv', 'Har bir sotilgan juft qoldiqdan darhol ayiriladi'],
-  ['box', 'Qoldiq', 'Qaysi o\'lcham kam qolgani yoki tugagani real vaqtda ko\'rinadi'],
-  ['history', 'Harakatlar tarixi', 'Har bir kirim va chiqim sanasi, miqdori bilan saqlanadi'],
-];
-
 const clockFmt = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Asia/Tashkent', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-const dateFmt = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', year: 'numeric' });
 
 function useClock() {
   const [now, setNow] = useState(() => new Date());
@@ -40,6 +32,26 @@ function usePing() {
   }, []);
   return ping;
 }
+
+// Yorliqdagi shtrix-kod (matndan doimiy naqsh)
+function Barcode({ seed }) {
+  let h = 7;
+  const bars = [];
+  let x = 0;
+  for (let i = 0; i < 30; i++) {
+    h = (h * 31 + seed.charCodeAt(i % seed.length)) % 997;
+    const w = 1 + (h % 3);
+    if (i % 2 === 0) bars.push(<rect key={i} x={x} y="0" width={w} height="26" />);
+    x += w + 1;
+  }
+  return <svg className="lg-barcode" viewBox={`0 0 ${x} 26`} preserveAspectRatio="none" aria-hidden="true">{bars}</svg>;
+}
+
+const TICKETS = [
+  ['in', 'KIRIM', 'Yangi partiya — o\'lcham va rang bo\'yicha', 'A-01'],
+  ['out', 'SOTUV', 'Sotilgan juft qoldiqdan darhol ayiriladi', 'B-07'],
+  ['box', 'QOLDIQ', 'Kam qolgan o\'lchamlar oldindan ko\'rinadi', 'C-12'],
+];
 
 // Tizimga kirish: Levyonok hozircha yopiq ombor tizimi, ro'yxatdan o'tish yo'q
 export default function Login() {
@@ -71,73 +83,75 @@ export default function Login() {
   const ch = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
 
   return (
-    <div className="lv">
-      <div className="lv-bg" aria-hidden="true" />
+    <div className="lg">
+      <aside className="lg-panel">
+        <header className="lg-brand">
+          <LevyonokMark size={38} />
+          <b>Levyonok</b>
+          <span className="lg-chip">Ombor</span>
+        </header>
 
-      <header className="lv-brand">
-        <LevyonokMark />
-        <div><b>Levyonok</b><small>Oyoq kiyim ombori boshqaruv tizimi</small></div>
-      </header>
+        <form className="lg-form" onSubmit={submit}>
+          <span className="lg-step">01 — Kirish</span>
+          <h1>Xush kelibsiz</h1>
+          <p className="lg-sub">Omborga kirish uchun telefon raqamingiz va parolingizni kiriting.</p>
 
-      <section className="lv-intro">
-        <div className="lv-kicker">Ombor konsoli</div>
-        <h1>Har bir juft hisobda,<br />har bir harakat nazoratda</h1>
-        <div className="lv-features">
-          {FEATURES.map(([icon, title, text]) => (
-            <div key={title} className="lv-feature">
-              <span className="lv-ico"><Icon name={icon} size={18} /></span>
-              <div><b>{title}</b><p>{text}</p></div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <div className="lv-visual"><WarehouseArt /></div>
-
-      <section className="lv-auth">
-        <form className="lv-card" onSubmit={submit}>
-          <h2>Tizimga kirish</h2>
-          <p className="lv-sub">Xodim hisobingiz bilan kiring.</p>
-          <label className="lv-field">
+          <label className="lg-field">
             <span>Telefon raqam</span>
-            <div className="lv-input">
-              <Icon name="user" size={17} />
+            <div className="lg-input">
+              <Icon name="phone" size={17} />
               <input required value={f.phone} onChange={ch('phone')} inputMode="tel" placeholder="+998 90 123 45 67" autoComplete="username" autoFocus />
             </div>
           </label>
-          <label className="lv-field">
+          <label className="lg-field">
             <span>Parol</span>
-            <div className="lv-input">
+            <div className="lg-input">
               <Icon name="key" size={17} />
               <input required type={show ? 'text' : 'password'} value={f.password} onChange={ch('password')} autoComplete="current-password" />
-              <button type="button" className="lv-eye" onClick={() => setShow((s) => !s)} aria-label={show ? 'Parolni yashirish' : 'Parolni ko\'rsatish'}>
+              <button type="button" className="lg-eye" onClick={() => setShow((s) => !s)} aria-label={show ? 'Parolni yashirish' : 'Parolni ko\'rsatish'}>
                 <Icon name={show ? 'eyeoff' : 'eye'} size={17} />
               </button>
             </div>
           </label>
-          {err && <div className="lv-err" role="alert"><Icon name="alert" size={16} />{err}</div>}
-          <button className="lv-btn" disabled={busy}>{busy ? 'Tekshirilmoqda…' : <>Kirish <Icon name="arrow" size={17} /></>}</button>
+          {err && <div className="lg-err" role="alert"><Icon name="alert" size={16} />{err}</div>}
+          <button className="lg-btn" disabled={busy}>
+            <span>{busy ? 'Tekshirilmoqda…' : 'Omborga kirish'}</span>
+            <i><Icon name="arrow" size={18} /></i>
+          </button>
+          <p className="lg-help"><Icon name="shield" size={14} />Hisob va parolni faqat administrator beradi.</p>
         </form>
-        <ul className="lv-notes">
-          <li><Icon name="shield" size={14} />Faqat xodimlar uchun. Hisob va parolni administrator beradi.</li>
-          <li><Icon name="history" size={14} />Har bir kirim va chiqim harakatlar tarixida saqlanadi.</li>
-        </ul>
-      </section>
 
-      <footer className="lv-status">
-        <div className="lv-tile">
-          <span><Icon name="server" size={13} />Server</span>
-          <b className={ping === -1 ? 'bad' : ping ? 'ok' : ''}><i />{ping === -1 ? 'Aloqa yo\'q' : ping ? 'Tayyor' : 'Tekshirilmoqda'}{ping > 0 && <small>{ping} ms</small>}</b>
+        <footer className="lg-meta">
+          <span className={'lg-dot ' + (ping === -1 ? 'bad' : ping ? 'ok' : '')} />
+          <span>{ping === -1 ? 'Server bilan aloqa yo\'q' : ping ? `Server tayyor · ${ping} ms` : 'Server tekshirilmoqda'}</span>
+          <span className="lg-sep" />
+          <span>v{pkg.version}</span>
+          <span className="lg-sep" />
+          <span>Toshkent {clockFmt.format(now)}</span>
+        </footer>
+      </aside>
+
+      <main className="lg-stage" aria-hidden="true">
+        <div className="lg-stage-top">
+          <span>LEVYONOK / ASOSIY ZAL</span>
+          <span>A — D QATORLAR</span>
         </div>
-        <div className="lv-tile">
-          <span><Icon name="box" size={13} />Versiya</span>
-          <b className="mono">v{pkg.version}</b>
+        <div className="lg-art"><WarehouseArt /></div>
+        <div className="lg-tickets">
+          {TICKETS.map(([icon, title, text, code], i) => (
+            <div key={title} className="lg-ticket" style={{ '--d': i * 0.15 + 's' }}>
+              <div className="lg-ticket-h"><Icon name={icon} size={16} /><b>{title}</b><em>{code}</em></div>
+              <p>{text}</p>
+              <Barcode seed={title + code} />
+            </div>
+          ))}
         </div>
-        <div className="lv-tile">
-          <span><Icon name="clock" size={13} />Toshkent vaqti</span>
-          <b className="mono">{clockFmt.format(now)}<small>{dateFmt.format(now)}</small></b>
+        <div className="lg-copy">
+          <h2>Har bir juft —<br />o'z javonida.</h2>
+          <p>Kirim, sotuv va qoldiq bitta tizimda, o'lcham va rang aniqligida.</p>
         </div>
-      </footer>
+        <div className="lg-hazard" />
+      </main>
     </div>
   );
 }
