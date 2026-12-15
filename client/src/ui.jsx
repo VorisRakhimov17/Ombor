@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SEASONS, discount, som, useFav, useToast } from './lib.jsx';
 
@@ -51,11 +51,26 @@ export function Icon({ name, size = 22, fill = false, ...rest }) {
   );
 }
 
+export function LevyonokMark({ size = 40 }) {
+  const id = 'lv' + useId().replace(/[^a-zA-Z0-9]/g, '');
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" className="lv-mark">
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7fb2ff" /><stop offset="1" stopColor="#2563eb" /></linearGradient>
+      </defs>
+      <path d="M20 3 35 11.5v17L20 37 5 28.5v-17z" fill={`url(#${id})`} />
+      <path d="M20 3 35 11.5 20 20 5 11.5z" fill="#fff" fillOpacity=".28" />
+      <path d="M20 20v17" stroke="#0b1a3a" strokeOpacity=".35" strokeWidth="1.5" />
+      <path d="M13.5 15.5v9l6.5 3.7" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function Logo({ dark }) {
   return (
     <Link to="/" className="logo" aria-label="Levyonok — bosh sahifa">
-      <i><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 16h18v4H3zM3 15c0-3 1.2-5.6 3.6-7.2L9 10l3-3 3 3c2.5 1.2 6 2 6 5z" fill="#ff5a1f" /></svg></i>
-      <span style={{ color: dark ? '#fff' : undefined }}>Levyonok<b>.</b></span>
+      <i><LevyonokMark size={34} /></i>
+      <span style={{ color: dark ? '#fff' : undefined }}>Levyonok</span>
     </Link>
   );
 }

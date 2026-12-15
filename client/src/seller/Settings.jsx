@@ -17,11 +17,11 @@ export default function Settings() {
   };
   return (
     <form onSubmit={save} style={{ maxWidth: 720 }}>
-      <div className="sp-head"><div><h1>Do'kon sozlamalari</h1><p>Bu ma'lumotlar xaridorlarga do'kon sahifasida ko'rinadi.</p></div>
+      <div className="sp-head"><div><h1>Sozlamalar</h1><p>Ombor nomi, aloqa ma'lumotlari va kam qoldiq chegarasi.</p></div>
         <button className="btn accent" disabled={busy}>{busy ? 'Saqlanmoqda…' : 'Saqlash'}</button></div>
       <div className="card" style={{ display: 'grid', gap: 14 }}>
-        <label className="field">Do'kon nomi<input required value={f.name} onChange={ch('name')} /></label>
-        <label className="field">Tavsif<textarea value={f.description} onChange={ch('description')} placeholder="Nima sotasiz, qachondan beri, ulgurji shartlar…" /></label>
+        <label className="field">Ombor (do'kon) nomi<input required value={f.name} onChange={ch('name')} /></label>
+        <label className="field">Tavsif<textarea value={f.description} onChange={ch('description')} placeholder="Ombor haqida qisqacha izoh (ixtiyoriy)" /></label>
         <div className="grid2">
           <label className="field">Telefon<input value={f.phone} onChange={ch('phone')} inputMode="tel" /></label>
           <label className="field">Manzil<input value={f.address} onChange={ch('address')} /></label>

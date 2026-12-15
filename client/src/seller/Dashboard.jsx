@@ -36,7 +36,7 @@ export default function Dashboard() {
         <div className="card">
           <div className="card-h">
             <h3>Sotuvlar, so'nggi 30 kun</h3>
-            <div className="legend"><span><i style={{ background: 'var(--ink)' }} />Jami {num(online + offline)} dona</span></div>
+            <div className="legend"><span><i style={{ background: 'var(--accent)' }} />Jami {num(online + offline)} dona</span></div>
           </div>
           <div className="chart" role="img" aria-label={`30 kunda ${num(online + offline)} dona sotilgan`}>
             {s.daily.map((d) => (

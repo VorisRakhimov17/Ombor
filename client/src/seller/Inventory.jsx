@@ -5,7 +5,7 @@ import { Empty, Icon, Img, Modal, Spinner } from '../ui.jsx';
 
 const TYPES = {
   in: { name: 'Kirim', title: 'Omborga kirim', btn: 'Omborga kiritish', icon: 'in', hint: 'Yangi partiya keldi — miqdorni kiriting.' },
-  sale: { name: 'Do\'kondan sotuv', title: 'Do\'kondagi sotuv', btn: 'Sotuvni yozish', icon: 'out', hint: 'Xaridor do\'kondan olib ketdi — ombordan ayiriladi.' },
+  sale: { name: 'Sotuv', title: 'Sotuv (chiqim)', btn: 'Sotuvni yozish', icon: 'out', hint: 'Sotilgan yoki ombordan chiqqan tovar — qoldiqdan ayiriladi.' },
   adjust: { name: 'Tuzatish', title: 'Qoldiqni tuzatish', btn: 'Tuzatishni saqlash', icon: 'refresh', hint: 'Sanoqdan keyin farq chiqsa: + yoki − son kiriting (brak, yo\'qolgan…).' },
 };
 
@@ -39,7 +39,7 @@ export default function Inventory() {
         <div><h1>Ombor</h1><p>Har bir o'lcham va rang bo'yicha qoldiq. Katakchani bosing — tez kirim yoki sotuv.</p></div>
         <div className="row">
           <button className="btn ghost" onClick={() => open('adjust')}><Icon name="refresh" size={18} />Tuzatish</button>
-          <button className="btn" onClick={() => open('sale')}><Icon name="out" size={18} />Do'kondan sotuv</button>
+          <button className="btn" onClick={() => open('sale')}><Icon name="out" size={18} />Sotuv</button>
           <button className="btn accent" onClick={() => open('in')}><Icon name="in" size={18} />Kirim</button>
         </div>
       </div>
@@ -47,7 +47,7 @@ export default function Inventory() {
       <div className="kpis">
         <div className="kpi dark"><span>Omborda (filtr bo'yicha)</span><b className="num">{num(totals.units)}</b><small>dona</small></div>
         <div className="kpi"><span>Jami kirim qilingan</span><b className="num">{num(totals.received)}</b><small>dona</small></div>
-        <div className="kpi"><span>Jami sotilgan</span><b className="num">{num(totals.sold)}</b><small>dona (onlayn + do'kon)</small></div>
+        <div className="kpi"><span>Jami sotilgan</span><b className="num">{num(totals.sold)}</b><small>dona</small></div>
         <div className="kpi"><span>Variantlar</span><b className="num">{num(data?.length)}</b><small>{rows.length} model/rang</small></div>
       </div>
 

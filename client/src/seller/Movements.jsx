@@ -8,7 +8,7 @@ const T = {
   return: ['Qaytdi', 'warn'],
   adjust: ['Tuzatish', ''],
 };
-const CH = { online: 'Onlayn', offline: 'Do\'kon', manual: '' };
+const CH = { online: 'Onlayn', offline: '', manual: '' };
 
 export default function Movements() {
   const [type, setType] = useState('');

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from './lib.jsx';
-import { Icon, Spinner } from './ui.jsx';
+import { Icon, LevyonokMark, Spinner } from './ui.jsx';
 import WarehouseArt from './WarehouseArt.jsx';
 import pkg from '../package.json';
 
@@ -39,20 +39,6 @@ function usePing() {
     return () => { alive = false; clearInterval(t); };
   }, []);
   return ping;
-}
-
-export function LevyonokMark({ size = 40 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" className="lv-mark">
-      <defs>
-        <linearGradient id="lvMark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7fb2ff" /><stop offset="1" stopColor="#2563eb" /></linearGradient>
-      </defs>
-      <path d="M20 3 35 11.5v17L20 37 5 28.5v-17z" fill="url(#lvMark)" />
-      <path d="M20 3 35 11.5 20 20 5 11.5z" fill="#fff" fillOpacity=".28" />
-      <path d="M20 20v17" stroke="#0b1a3a" strokeOpacity=".35" strokeWidth="1.5" />
-      <path d="M13.5 15.5v9l6.5 3.7" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
 }
 
 // Tizimga kirish: Levyonok hozircha yopiq ombor tizimi, ro'yxatdan o'tish yo'q
