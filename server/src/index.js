@@ -3,7 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { optionalAuth } from './auth.js';
+import { optionalAuth, requireAuth } from './auth.js';
 import { HttpError } from './util.js';
 import authRoutes from './routes/auth.js';
 import catalogRoutes from './routes/catalog.js';
@@ -28,9 +28,17 @@ app.use('/uploads', express.static(uploads, { maxAge: '30d' }));
 app.use('/api', optionalAuth);
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRoutes);
-app.use('/api', catalogRoutes);
-app.use('/api/orders', orderRoutes);
-app.use('/api/favorites', favorites);
+// Marketplace (xaridorlar uchun katalog va buyurtmalar) hozircha o'chiq — tizim faqat ombor.
+// Qayta yoqish: server/.env da SHOP_ENABLED=true
+if (process.env.SHOP_ENABLED === 'true') {
+  app.use('/api', catalogRoutes);
+  app.use('/api/orders', orderRoutes);
+  app.use('/api/favorites', favorites);
+} else {
+  // Kategoriyalar mahsulot formasi uchun kerak — faqat tizimga kirganlarga
+  app.use('/api', (req, res, next) =>
+    req.method === 'GET' && req.path === '/categories' ? requireAuth(req, res, () => catalogRoutes(req, res, next)) : next());
+}
 app.use('/api/supplier', supplierRoutes);
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Topilmadi' }));
 

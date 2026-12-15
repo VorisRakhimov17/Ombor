@@ -46,9 +46,9 @@ export function Icon({ name, size = 22, fill = false, ...rest }) {
 
 export function Logo({ dark }) {
   return (
-    <Link to="/" className="logo" aria-label="Ombor — bosh sahifa">
+    <Link to="/" className="logo" aria-label="Levyonok — bosh sahifa">
       <i><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 16h18v4H3zM3 15c0-3 1.2-5.6 3.6-7.2L9 10l3-3 3 3c2.5 1.2 6 2 6 5z" fill="#ff5a1f" /></svg></i>
-      <span style={{ color: dark ? '#fff' : undefined }}>ombor<b>.</b></span>
+      <span style={{ color: dark ? '#fff' : undefined }}>Levyonok<b>.</b></span>
     </Link>
   );
 }

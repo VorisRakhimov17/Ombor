@@ -481,3 +481,32 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
   .sp-main { padding-top: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---------- Levyonok: kirish sahifasi ---------- */
+.login { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); background: #fff; }
+.login-art {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: radial-gradient(120% 80% at 100% 0%, #3a1d10 0%, transparent 55%), var(--ink);
+  color: #fff; padding: 40px 56px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px;
+}
+.login-art::before {
+  content: ''; position: absolute; z-index: -1; right: -140px; bottom: -160px; width: 520px; height: 520px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 90, 31, .45), transparent 65%);
+}
+.login-art h1 { font-size: clamp(36px, 4.2vw, 60px); font-weight: 800; letter-spacing: -.045em; line-height: 1.02; margin: 0 0 28px; }
+.login-art ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.login-art li { display: flex; align-items: center; gap: 12px; color: #c9cad0; font-size: 16px; }
+.login-art li svg { flex: none; width: 38px; height: 38px; padding: 9px; border-radius: 12px; background: rgba(255, 255, 255, .07); color: #ff8a57; }
+.login-art small { color: #7d808a; }
+.login-form { display: grid; place-items: center; padding: 40px 20px; }
+.login-form form { width: min(400px, 100%); display: grid; gap: 16px; }
+.login-form h2 { font-size: 32px; font-weight: 800; letter-spacing: -.03em; margin: 0; }
+.login-form p { margin: -8px 0 4px; }
+.login-mobile-logo { display: none; margin-bottom: 12px; }
+@media (max-width: 860px) {
+  .login { grid-template-columns: 1fr; }
+  .login-art { display: none; }
+  .login-mobile-logo { display: block; }
+}
+/* Telefonda ham brend nomi ko'rinib tursin (do'kon sarlavhasidagi yashirish qoidasidan farqli) */
+.login-mobile-logo .logo span, .sp-top .logo span { display: inline; }

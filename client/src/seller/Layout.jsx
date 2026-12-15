@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useApi, useAuth } from '../lib.jsx';
 import { Icon, Logo } from '../ui.jsx';
 
@@ -15,9 +15,8 @@ export default function SellerLayout() {
     ['/seller', 'chart', 'Boshqaruv', null, true],
     ['/seller/products', 'grid', 'Mahsulotlar'],
     ['/seller/inventory', 'box', 'Ombor', stats.data?.low_variants ? stats.data.low_variants : null],
-    ['/seller/orders', 'truck', 'Buyurtmalar', stats.data?.new_orders || null],
     ['/seller/movements', 'history', 'Harakatlar tarixi'],
-    ['/seller/settings', 'settings', 'Do\'kon sozlamalari'],
+    ['/seller/settings', 'settings', 'Sozlamalar'],
   ];
 
   return (
@@ -26,7 +25,7 @@ export default function SellerLayout() {
         <Logo dark />
         <div className="sp-store">
           <div className="avatar">{user.store?.name?.[0] || 'D'}</div>
-          <div><b>{user.store?.name}</b><small>Ta'minotchi</small></div>
+          <div><b>{user.store?.name}</b><small>Ombor</small></div>
         </div>
         <nav className="sp-nav">
           {items.map(([to, icon, name, cnt, end]) => (
@@ -34,9 +33,7 @@ export default function SellerLayout() {
           ))}
         </nav>
         <div className="bottom">
-          <Link to={'/s/' + (user.store?.slug || '')}><Icon name="store" size={20} />Do'konim saytda</Link>
-          <Link to="/"><Icon name="home" size={20} />Marketplace</Link>
-          <button onClick={() => { logout(); nav('/'); }}><Icon name="logout" size={20} />Chiqish</button>
+          <button onClick={() => { logout(); nav('/login', { replace: true }); }}><Icon name="logout" size={20} />Chiqish</button>
         </div>
       </aside>
       <div>

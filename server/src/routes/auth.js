@@ -2,7 +2,7 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { q, tx } from '../db.js';
 import { sign, requireAuth } from '../auth.js';
-import { h, bad, str, normPhone, slugify } from '../util.js';
+import { h, bad, str, normPhone, slugify, HttpError } from '../util.js';
 
 const r = Router();
 
@@ -15,6 +15,8 @@ async function profile(id) {
 }
 
 r.post('/register', h(async (req, res) => {
+  // Hozir tizim yopiq ombor: yangi hisoblarni faqat administrator ochadi
+  if (process.env.REGISTRATION_OPEN !== 'true') throw new HttpError(403, 'Ro\'yxatdan o\'tish yopiq. Hisob uchun administratorga murojaat qiling.');
   const name = str(req.body.name, 80);
   const phone = normPhone(req.body.phone);
   const password = String(req.body.password || '');

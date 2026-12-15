@@ -119,7 +119,6 @@ export function ProductEdit() {
       <div className="sp-head">
         <div><Link to="/seller/products" className="muted" style={{ fontWeight: 700, fontSize: 14 }}>← Mahsulotlar</Link><h1 style={{ marginTop: 6 }}>{isNew ? 'Yangi mahsulot' : p.title}</h1></div>
         <div className="row">
-          {!isNew && <Link to={'/p/' + id} className="btn line" target="_blank">Saytda ko'rish</Link>}
           <button className="btn accent" disabled={busy}>{busy ? 'Saqlanmoqda…' : 'Saqlash'}</button>
         </div>
       </div>

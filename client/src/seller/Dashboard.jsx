@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
-import { ORDER_STATUS, dateTime, num, som, useApi, useAuth } from '../lib.jsx';
+import { dateTime, num, som, useApi, useAuth } from '../lib.jsx';
 import { Icon, Img, Spinner } from '../ui.jsx';
 
 export default function Dashboard() {
   const { user } = useAuth();
   const { data: s, loading } = useApi('/supplier/stats');
+  const moves = useApi('/supplier/movements');
   if (loading || !s) return <Spinner />;
   const max = Math.max(1, ...s.daily.map((d) => d.online + d.offline));
   const online = s.daily.reduce((a, d) => a + d.online, 0);
@@ -16,7 +17,7 @@ export default function Dashboard() {
       <div className="sp-head">
         <div>
           <h1>Assalomu alaykum, {user.name.split(' ')[0]}</h1>
-          <p>{s.new_orders ? `${s.new_orders} ta yangi buyurtma sizni kutmoqda.` : 'Yangi buyurtmalar yo\'q.'} Bugun {num(s.sold_today)} dona sotildi.</p>
+          <p>Bugun {num(s.sold_today)} dona sotildi. {s.low_variants ? `${s.low_variants} ta o'lcham/rang kam qoldi.` : 'Qoldiq yetarli.'}</p>
         </div>
         <div className="row">
           <Link to="/seller/inventory?do=in" className="btn ghost"><Icon name="in" size={18} />Kirim qilish</Link>
@@ -35,13 +36,12 @@ export default function Dashboard() {
         <div className="card">
           <div className="card-h">
             <h3>Sotuvlar, so'nggi 30 kun</h3>
-            <div className="legend"><span><i style={{ background: 'var(--accent)' }} />Onlayn {num(online)}</span><span><i style={{ background: 'var(--ink)' }} />Do'kondan {num(offline)}</span></div>
+            <div className="legend"><span><i style={{ background: 'var(--ink)' }} />Jami {num(online + offline)} dona</span></div>
           </div>
           <div className="chart" role="img" aria-label={`30 kunda ${num(online + offline)} dona sotilgan`}>
             {s.daily.map((d) => (
               <div className="col" key={d.day} data-t={`${new Date(d.day).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })}: ${d.online + d.offline} dona · ${som(d.revenue)}`}>
-                <i style={{ height: (d.offline / max) * 100 + '%' }} />
-                <i className="on" style={{ height: (d.online / max) * 100 + '%' }} />
+                <i style={{ height: ((d.offline + d.online) / max) * 100 + '%' }} />
               </div>
             ))}
           </div>
@@ -66,18 +66,18 @@ export default function Dashboard() {
         </div>
 
         <div className="card">
-          <div className="card-h"><h3>So'nggi buyurtmalar</h3><Link to="/seller/orders" className="muted" style={{ fontWeight: 700, fontSize: 14 }}>Hammasi →</Link></div>
-          {s.orders.length ? (
+          <div className="card-h"><h3>So'nggi harakatlar</h3><Link to="/seller/movements" className="muted" style={{ fontWeight: 700, fontSize: 14 }}>Hammasi →</Link></div>
+          {moves.data?.length ? (
             <div className="mini-list">
-              {s.orders.map((o) => (
-                <Link to="/seller/orders" key={o.id} style={{ gridTemplateColumns: 'minmax(0,1fr) auto auto' }}>
-                  <div><b>№ {o.id} · {o.name}</b><small>{dateTime(o.created_at)} · {o.qty} dona</small></div>
-                  <span className={'badge ' + ORDER_STATUS[o.status].cls}>{ORDER_STATUS[o.status].name}</span>
-                  <b className="num">{som(o.total)}</b>
+              {moves.data.slice(0, 6).map((m) => (
+                <Link to="/seller/movements" key={m.id}>
+                  <Img src={m.images?.[0]} />
+                  <div><b>{m.title}</b><small>{dateTime(m.created_at)} · {[m.color, m.size].filter(Boolean).join(' · ')}</small></div>
+                  <b className="num" style={{ color: m.qty > 0 ? 'var(--ok)' : 'var(--ink)' }}>{m.qty > 0 ? '+' + m.qty : '−' + -m.qty}</b>
                 </Link>
               ))}
             </div>
-          ) : <p className="muted">Buyurtmalar yo'q.</p>}
+          ) : <p className="muted">Hali harakat yo'q.</p>}
         </div>
 
         <div className="card">
