@@ -8,9 +8,11 @@ const r = Router();
 
 async function profile(id) {
   const { rows } = await q(
-    `SELECT u.id, u.role, u.name, u.phone,
+    `SELECT u.id, u.role, u.name, u.phone, u.username,
             CASE WHEN s.id IS NULL THEN NULL ELSE json_build_object('id', s.id, 'name', s.name, 'slug', s.slug) END AS store
-       FROM users u LEFT JOIN stores s ON s.user_id = u.id WHERE u.id = $1`, [id]);
+       FROM users u
+       LEFT JOIN stores s ON s.id = COALESCE((SELECT id FROM stores WHERE user_id = u.id), u.staff_store_id)
+      WHERE u.id = $1`, [id]);
   return rows[0];
 }
 
@@ -46,10 +48,13 @@ r.post('/register', h(async (req, res) => {
 }));
 
 r.post('/login', h(async (req, res) => {
-  const phone = normPhone(req.body.phone);
-  const { rows } = await q('SELECT id, role, password_hash FROM users WHERE phone = $1', [phone]);
+  // Kirish: telefon raqam yoki login (harf bo'lsa — login deb qaraladi)
+  const id = String(req.body.login ?? req.body.phone ?? '').trim();
+  const { rows } = /[a-z]/i.test(id)
+    ? await q('SELECT id, role, password_hash FROM users WHERE lower(username) = lower($1)', [id])
+    : await q('SELECT id, role, password_hash FROM users WHERE phone = $1', [normPhone(id)]);
   const ok = rows[0] && await bcrypt.compare(String(req.body.password || ''), rows[0].password_hash);
-  if (!ok) return res.status(401).json({ error: 'Telefon yoki parol noto\'g\'ri' });
+  if (!ok) return res.status(401).json({ error: 'Login yoki parol noto\'g\'ri' });
   const user = await profile(rows[0].id);
   res.json({ token: sign(user), user });
 }));

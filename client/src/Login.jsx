@@ -94,13 +94,13 @@ export default function Login() {
         <form className="lg-form" onSubmit={submit}>
           <span className="lg-step">01 — Kirish</span>
           <h1>Xush kelibsiz</h1>
-          <p className="lg-sub">Omborga kirish uchun telefon raqamingiz va parolingizni kiriting.</p>
+          <p className="lg-sub">Omborga kirish uchun login (yoki telefon raqam) va parolingizni kiriting.</p>
 
           <label className="lg-field">
-            <span>Telefon raqam</span>
+            <span>Login yoki telefon</span>
             <div className="lg-input">
-              <Icon name="phone" size={17} />
-              <input required value={f.phone} onChange={ch('phone')} inputMode="tel" placeholder="+998 90 123 45 67" autoComplete="username" autoFocus />
+              <Icon name="user" size={17} />
+              <input required value={f.phone} onChange={ch('phone')} placeholder="Masalan: Xurshid" autoComplete="username" autoCapitalize="none" spellCheck={false} autoFocus />
             </div>
           </label>
           <label className="lg-field">

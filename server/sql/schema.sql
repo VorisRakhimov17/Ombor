@@ -110,3 +110,9 @@ CREATE TABLE IF NOT EXISTS favorites (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (user_id, product_id)
 );
+
+-- Xodimlar: telefon o'rniga login bilan kirish va boshqa egasining omboriga biriktirish
+ALTER TABLE users ADD COLUMN IF NOT EXISTS username TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS users_username_key ON users (lower(username));
+ALTER TABLE users ADD COLUMN IF NOT EXISTS staff_store_id INT REFERENCES stores(id) ON DELETE SET NULL;
+ALTER TABLE users ALTER COLUMN phone DROP NOT NULL;

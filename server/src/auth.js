@@ -13,7 +13,7 @@ export async function optionalAuth(req, _res, next) {
     try {
       const p = jwt.verify(h.slice(7), SECRET);
       const { rows } = await q(
-        `SELECT u.id, u.role, u.name, u.phone, s.id AS store_id
+        `SELECT u.id, u.role, u.name, u.phone, COALESCE(s.id, u.staff_store_id) AS store_id
            FROM users u LEFT JOIN stores s ON s.user_id = u.id WHERE u.id = $1`, [p.id]);
       if (rows[0]) req.user = rows[0];
     } catch { /* yaroqsiz token — mehmon sifatida davom etadi */ }
