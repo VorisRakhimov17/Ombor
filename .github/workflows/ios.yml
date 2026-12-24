@@ -10,7 +10,12 @@ permissions:
 concurrency: { group: ios, cancel-in-progress: true }
 jobs:
   build:
-    runs-on: macos-latest
+    # Ikki xil Mac: GitHub'da bittasi band bo'lsa, ikkinchisi yig'adi
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -20,13 +25,20 @@ jobs:
       - run: npm run build:app -w client
       - run: npx cap sync ios
         working-directory: client
+      - name: Eng yangi Xcode 26 ni tanlash
+        if: matrix.os == 'macos-15-intel'
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app | grep -vi beta | sort -V | tail -1)
+          [ -z "$X" ] || sudo xcode-select -s "$X"
       - name: Xcode build (simulyator, imzosiz)
         working-directory: client/ios/App
         run: |
           set -o pipefail
           xcodebuild -version
           xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -60
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 \
+            || { tail -80 build.log; grep -E 'error:' build.log | sort -u | head -8 | sed 's/^/::error::/'; exit 1; }
+          tail -5 build.log
       - name: Simulyatorda ochib ko'rish
         working-directory: client/ios/App
         run: |
@@ -38,4 +50,4 @@ jobs:
           xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/ios.png"
           xcrun simctl spawn "$UDID" launchctl list | grep uz.levyonok.ombor
       - uses: actions/upload-artifact@v4
-        with: { name: ios-ekran, path: '${{ runner.temp }}/ios.png' }
+        with: { name: 'ios-ekran-${{ matrix.os }}', path: '${{ runner.temp }}/ios.png' }
