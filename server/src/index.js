@@ -18,12 +18,18 @@ if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 'loopback'); // Nginx orqasida
-// Productionda frontend shu serverning o'zidan beriladi — boshqa saytlarga CORS kerak emas
-if (process.env.NODE_ENV !== 'production') app.use(cors());
+// Productionda sayt shu serverning o'zidan beriladi; tashqaridan faqat mobil ilova (Capacitor) murojaat qiladi.
+// Kirish Bearer token bilan (cookie yo'q), shuning uchun bu manzillarga ruxsat xavfsiz.
+const APP_ORIGINS = ['https://localhost', 'capacitor://localhost'];
+app.use(cors(process.env.NODE_ENV === 'production' ? { origin: APP_ORIGINS, maxAge: 86400 } : {}));
 app.use(express.json({ limit: '1mb' }));
 
 const uploads = fileURLToPath(new URL('../uploads/', import.meta.url));
 app.use('/uploads', express.static(uploads, { maxAge: '30d' }));
+
+// Android ilova fayli va uning versiyasi (deploy/ilova.sh joylaydi)
+app.use('/ilova', express.static(fileURLToPath(new URL('../ilova/', import.meta.url)), { setHeaders: (res) => res.set('Cache-Control', 'no-cache') }));
+app.use('/ilova', (_req, res) => res.status(404).json({ error: 'Ilova hali joylanmagan' }));
 
 app.use('/api', optionalAuth);
 app.get('/api/health', (_req, res) => res.json({ ok: true }));

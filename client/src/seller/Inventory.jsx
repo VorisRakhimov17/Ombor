@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { SEASONS, api, num, som, useApi, useToast } from '../lib.jsx';
-import { Empty, Icon, Img, Modal, Spinner } from '../ui.jsx';
+import { SEASONS, api, newOpId, num, som, useApi, useToast } from '../lib.jsx';
+import { Empty, Icon, Img, LoadError, Modal, Spinner } from '../ui.jsx';
 
 const TYPES = {
   in: { name: 'Kirim', title: 'Omborga kirim', btn: 'Omborga kiritish', icon: 'in', hint: 'Yangi partiya keldi — miqdorni kiriting.' },
@@ -14,8 +14,16 @@ export default function Inventory() {
   const q = params.get('q') || '';
   const filter = params.get('filter') || '';
   const season = params.get('season') || '';
-  const { data, loading, reload } = useApi(`/supplier/inventory?q=${encodeURIComponent(q)}&filter=${filter}&season=${season}`);
-  const [modal, setModal] = useState(params.get('do') && TYPES[params.get('do')] ? { type: params.get('do'), lines: [] } : null);
+  const { data, loading, error, reload } = useApi(`/supplier/inventory?q=${encodeURIComponent(q)}&filter=${filter}&season=${season}`, { live: true });
+  const [modal, setModal] = useState(null);
+
+  // ?do=in|sale|adjust — boshqa sahifadan yoki pastki «+» tugmasidan kelganda oynani ochish
+  const doo = params.get('do');
+  useEffect(() => {
+    if (!doo) return;
+    if (TYPES[doo]) setModal({ type: doo, lines: [] });
+    setParams((p) => { p.delete('do'); return p; }, { replace: true });
+  }, [doo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setP = (k, v) => { const n = new URLSearchParams(params); v ? n.set(k, v) : n.delete(k); n.delete('do'); setParams(n, { replace: true }); };
 
@@ -37,14 +45,14 @@ export default function Inventory() {
     <>
       <div className="sp-head">
         <div><h1>Ombor</h1><p>Har bir o'lcham va rang bo'yicha qoldiq. Katakchani bosing — tez kirim yoki sotuv.</p></div>
-        <div className="row">
+        <div className="row acts3">
           <button className="btn ghost" onClick={() => open('adjust')}><Icon name="refresh" size={18} />Tuzatish</button>
           <button className="btn" onClick={() => open('sale')}><Icon name="out" size={18} />Sotuv</button>
           <button className="btn accent" onClick={() => open('in')}><Icon name="in" size={18} />Kirim</button>
         </div>
       </div>
 
-      <div className="kpis">
+      <div className="kpis kpis-stock">
         <div className="kpi dark"><span>Omborda (filtr bo'yicha)</span><b className="num">{num(totals.units)}</b><small>dona</small></div>
         <div className="kpi"><span>Jami kirim qilingan</span><b className="num">{num(totals.received)}</b><small>dona</small></div>
         <div className="kpi"><span>Jami sotilgan</span><b className="num">{num(totals.sold)}</b><small>dona</small></div>
@@ -63,11 +71,11 @@ export default function Inventory() {
         </div>
       </div>
 
-      {loading && !data ? <Spinner /> : !rows.length ? (
+      {loading && !data ? <Spinner /> : error ? <LoadError text={error} onRetry={reload} /> : !rows.length ? (
         <div className="card"><Empty title={q || filter || season ? 'Hech narsa topilmadi' : 'Ombor bo\'sh'} text={q || filter || season ? 'Filtrni o\'zgartiring.' : 'Avval mahsulot qo\'shing.'} action={!q && !filter && !season && <Link className="btn accent" to="/seller/products/new">Mahsulot qo'shish</Link>} /></div>
       ) : (
         <div className="tbl-wrap">
-          <table className="tbl">
+          <table className="tbl tbl-stock">
             <thead><tr><th>Mahsulot</th><th>O'lchamlar bo'yicha qoldiq</th><th className="r">Jami</th><th className="r">Sotilgan</th><th className="r">Qiymati</th></tr></thead>
             <tbody>
               {rows.map((r) => {
@@ -112,6 +120,7 @@ function StockModal({ init, all, onClose, onDone }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const t = TYPES[type];
+  const op = useRef({ key: '', id: '' });
 
   const found = find.trim()
     ? all.filter((v) => (v.title + ' ' + v.size + ' ' + v.color + ' ' + v.sku).toLowerCase().includes(find.trim().toLowerCase())).slice(0, 40)
@@ -119,10 +128,16 @@ function StockModal({ init, all, onClose, onDone }) {
   const add = (v) => { if (!lines.some((l) => l.id === v.id)) setLines((l) => [...l, { ...v, qty: type === 'adjust' ? '' : 1 }]); };
   const addAllSizes = (v) => all.filter((x) => x.product_id === v.product_id && x.color === v.color).forEach(add);
 
+  const step = (id, d) => setLines((ls) => ls.map((x) => { const n = (Number(x.qty) || 0) + d; return x.id === id ? { ...x, qty: type === 'adjust' ? n : Math.max(0, n) } : x; }));
+
   const submit = async () => {
     setBusy(true); setErr('');
     try {
-      await api('/supplier/stock', { method: 'POST', body: { type, note, items: lines.map((l) => ({ variantId: l.id, qty: Number(l.qty) || 0 })) } });
+      const body = { type, note, items: lines.map((l) => ({ variantId: l.id, qty: Number(l.qty) || 0 })) };
+      // Aynan shu amal qayta yuborilsa — kalit o'zgarmaydi, server uni faqat bir marta yozadi
+      const key = JSON.stringify(body);
+      if (op.current.key !== key) op.current = { key, id: newOpId() };
+      await api('/supplier/stock', { method: 'POST', body: { ...body, op_id: op.current.id } });
       const n = lines.reduce((a, l) => a + Math.abs(Number(l.qty) || 0), 0);
       toast(type === 'in' ? `+${n} dona omborga kirdi` : type === 'sale' ? `−${n} dona sotildi` : 'Qoldiq tuzatildi');
       onDone();
@@ -160,8 +175,12 @@ function StockModal({ init, all, onClose, onDone }) {
                 <small>{[l.color, l.size && l.size + '-o\'lcham'].filter(Boolean).join(' · ')} · hozir {l.stock} → <b style={{ display: 'inline', color: after < 0 ? 'var(--bad)' : 'var(--ink)' }}>{after}</b></small>
                 <button className="btn ghost sm" style={{ marginTop: 6, minHeight: 28, fontSize: 12 }} onClick={() => addAllSizes(l)}>+ shu rangning barcha o'lchamlari</button>
               </div>
+              <div className="stepper">
+              <button type="button" aria-label="Kamaytirish" onClick={() => step(l.id, -1)}><Icon name="minus" size={16} /></button>
               <input inputMode="numeric" value={l.qty} placeholder={type === 'adjust' ? '±0' : '0'} aria-label="Miqdor"
                 onChange={(e) => setLines((ls) => ls.map((x) => x.id === l.id ? { ...x, qty: e.target.value.replace(type === 'adjust' ? /[^\d-]/g : /\D/g, '') } : x))} />
+              <button type="button" aria-label="Ko'paytirish" onClick={() => step(l.id, 1)}><Icon name="plus" size={16} /></button>
+              </div>
               <button className="icon-btn" aria-label="Olib tashlash" onClick={() => setLines((ls) => ls.filter((x) => x.id !== l.id))}><Icon name="close" size={18} /></button>
             </div>
           );

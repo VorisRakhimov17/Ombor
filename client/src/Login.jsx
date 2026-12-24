@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { useAuth } from './lib.jsx';
+import { API_BASE, useAuth } from './lib.jsx';
+import { isNative } from './native.js';
 import { Icon, LevyonokMark, Spinner } from './ui.jsx';
 import WarehouseArt from './WarehouseArt.jsx';
 import pkg from '../package.json';
@@ -21,7 +22,7 @@ function usePing() {
     const check = async () => {
       const t0 = performance.now();
       try {
-        const r = await fetch('/api/health', { cache: 'no-store' });
+        const r = await fetch(API_BASE + '/api/health', { cache: 'no-store' });
         if (!r.ok) throw new Error();
         if (alive) setPing(Math.max(1, Math.round(performance.now() - t0)));
       } catch { if (alive) setPing(-1); }
@@ -100,7 +101,7 @@ export default function Login() {
             <span>Login yoki telefon</span>
             <div className="lg-input">
               <Icon name="user" size={17} />
-              <input required value={f.phone} onChange={ch('phone')} placeholder="Masalan: Xurshid" autoComplete="username" autoCapitalize="none" spellCheck={false} autoFocus />
+              <input required value={f.phone} onChange={ch('phone')} placeholder="Masalan: Xurshid" autoComplete="username" autoCapitalize="none" spellCheck={false} autoFocus={!isNative} />
             </div>
           </label>
           <label className="lg-field">

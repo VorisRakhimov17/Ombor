@@ -1,0 +1,12 @@
+{
+  "appId": "uz.levyonok.ombor",
+  "appName": "Levyonok",
+  "webDir": "dist-app",
+  "backgroundColor": "#0b0c0f",
+  "android": { "backgroundColor": "#0b0c0f" },
+  "ios": { "backgroundColor": "#0b0c0f", "contentInset": "never" },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "css", "initialViewportFitValueHint": "cover", "style": "DARK" },
+    "SplashScreen": { "launchAutoHide": false, "backgroundColor": "#0b0c0f", "showSpinner": false }
+  }
+}

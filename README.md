@@ -56,6 +56,14 @@ NODE_ENV=production npm start   # bitta port: sayt + API
 
 Serverda `server/.env`: haqiqiy `DATABASE_URL`, uzun tasodifiy `JWT_SECRET`, `PORT`. Namuna hisoblarni serverda yaratmang. Oldiga Nginx (HTTPS) va jarayon boshqaruvchi (pm2 yoki systemd) qo'yiladi.
 
+## Mobil ilova (Android va iOS)
+
+Ilova sayt bilan **bitta kod** (`client/src`) va **bitta server/baza**dan ishlaydi — [Capacitor](https://capacitorjs.com) orqali. Server manzili: `client/.env.app`.
+
+- **Android:** `client/package.json` dagi `version` ni oshirib, `bash deploy/ilova.sh` — APK yig'iladi, imzolanadi va `https://renziz.uz/ilova/levyonok.apk` ga joylanadi. Telefondagi ilova yangi versiyani o'zi taklif qiladi.
+- **Imzo kaliti** `kalit/` papkasida (git'ga kirmaydi). Yo'qolsa, o'rnatilgan ilovalarni yangilab bo'lmaydi — nusxasini saqlang.
+- **iOS:** loyiha `client/ios`. Mac kerak, shuning uchun GitHub Actions (`.github/workflows/ios.yml`) yig'ib tekshiradi. iPhone'ga / App Store'ga chiqarish uchun Apple Developer hisobi kerak. Ungacha: Safari → «Ulashish» → «Bosh ekranga qo'shish».
+
 ## Tuzilma
 
 ```

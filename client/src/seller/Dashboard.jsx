@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
 import { dateTime, num, som, useApi, useAuth } from '../lib.jsx';
-import { Icon, Img, Spinner } from '../ui.jsx';
+import { Icon, Img, LoadError, Spinner } from '../ui.jsx';
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const { data: s, loading } = useApi('/supplier/stats');
-  const moves = useApi('/supplier/movements');
-  if (loading || !s) return <Spinner />;
+  const { data: s, error, reload } = useApi('/supplier/stats', { live: true });
+  const moves = useApi('/supplier/movements', { live: true });
+  if (!s) return error ? <LoadError text={error} onRetry={reload} /> : <Spinner />;
   const max = Math.max(1, ...s.daily.map((d) => d.online + d.offline));
   const online = s.daily.reduce((a, d) => a + d.online, 0);
   const offline = s.daily.reduce((a, d) => a + d.offline, 0);
@@ -19,7 +19,7 @@ export default function Dashboard() {
           <h1>Assalomu alaykum, {user.name.split(' ')[0]}</h1>
           <p>Bugun {num(s.sold_today)} dona sotildi. {s.low_variants ? `${s.low_variants} ta o'lcham/rang kam qoldi.` : 'Qoldiq yetarli.'}</p>
         </div>
-        <div className="row">
+        <div className="row mb-hide">
           <Link to="/seller/inventory?do=in" className="btn ghost"><Icon name="in" size={18} />Kirim qilish</Link>
           <Link to="/seller/products/new" className="btn accent"><Icon name="plus" size={18} />Mahsulot qo'shish</Link>
         </div>

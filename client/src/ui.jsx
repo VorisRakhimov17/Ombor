@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { SEASONS, discount, som, useFav, useToast } from './lib.jsx';
+import { SEASONS, asset, discount, som, useFav, useToast } from './lib.jsx';
 
 /* ---------- Ikonlar (chiziqli, 24px) ---------- */
 const P = {
@@ -11,6 +11,8 @@ const P = {
   home: <><path d="M4 11 12 4l8 7v9H4z" /><path d="M10 20v-5h4v5" /></>,
   grid: <><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></>,
   box: <><path d="M4 8 12 4l8 4v8l-8 4-8-4z" /><path d="m4 8 8 4 8-4M12 12v8" /></>,
+  mobile: <><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18h2" /></>,
+  camera: <><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z" /><circle cx="12" cy="13" r="3.5" /></>,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   plus: <path d="M12 5v14M5 12h14" />,
@@ -78,7 +80,7 @@ export function Logo({ dark }) {
 export function Img({ src, alt = '', className }) {
   const [bad, setBad] = useState(false);
   if (!src || bad) return <div className={'ph-img ' + (className || '')}><Icon name="box" size={30} /></div>;
-  return <img src={src} alt={alt} loading="lazy" className={className} onError={() => setBad(true)} />;
+  return <img src={asset(src)} alt={alt} loading="lazy" className={className} onError={() => setBad(true)} />;
 }
 
 export function SeasonTag({ season }) {
@@ -125,6 +127,9 @@ export function Grid({ items, loading, empty }) {
 export function Empty({ title, text, action }) {
   return <div className="empty"><h3>{title}</h3>{text && <p>{text}</p>}{action}</div>;
 }
+export const LoadError = ({ text, onRetry }) => (
+  <div className="card"><Empty title="Ma'lumot yuklanmadi" text={text} action={<button className="btn accent" onClick={onRetry}><Icon name="refresh" size={18} />Qayta urinish</button>} /></div>
+);
 export const Spinner = () => <div className="spinner" role="status" aria-label="Yuklanmoqda" />;
 
 export function Modal({ title, onClose, children, width }) {

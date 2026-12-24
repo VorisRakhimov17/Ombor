@@ -219,7 +219,12 @@ r.post('/stock', h(async (req, res) => {
     .filter((i) => i.id && i.qty);
   if (!items.length) throw bad('Kamida bitta mahsulot va miqdor kiriting');
 
+  const op = str(req.body.op_id, 64);
   await tx(async (c) => {
+    if (op) {
+      const ins = await c.query('INSERT INTO stock_ops(store_id, op_id) VALUES($1,$2) ON CONFLICT DO NOTHING', [req.user.store_id, op]);
+      if (!ins.rowCount) return; // shu amal allaqachon yozilgan (telefon javobni ololmay qayta yuborgan)
+    }
     for (const it of items) {
       const { rows } = await c.query(
         `SELECT v.id, v.stock, p.id AS product_id, p.title, p.price, p.cost_price, v.size

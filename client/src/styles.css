@@ -34,7 +34,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
-  font: 15px/1.5 Manrope, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font: 15px/1.5 'Manrope Variable', Manrope, system-ui, -apple-system, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased; overflow-x: clip;
 }
 a { color: inherit; text-decoration: none; }
@@ -68,7 +68,7 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.15; letter-spacing: -.02em; }
 .btn.line:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .btn.danger { background: var(--bad-soft); color: var(--bad); }
 .btn.sm { min-height: 36px; padding: 0 12px; border-radius: 10px; font-size: 14px; }
-.btn.lg { min-height: 52px; padding: 0 24px; font-size: 16px; border-radius: 14px; }
+.btn.lg { display: inline-flex; min-height: 52px; padding: 0 24px; font-size: 16px; border-radius: 14px; }
 .btn.block { width: 100%; }
 .icon-btn { width: 40px; height: 40px; border-radius: 12px; border: 0; background: var(--soft); display: grid; place-items: center; flex: none; }
 .icon-btn:hover { background: var(--soft-2); }
@@ -645,3 +645,135 @@ a.kpi:hover { border-color: rgba(245, 165, 36, .4); }
   .lg-meta { padding-bottom: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .wh-cube.live, .lg-ticket { animation: none; } }
+
+/* =========================================================
+   MOBIL ILOVA va telefon brauzeri
+   ========================================================= */
+:root {
+  --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --tab-h: 62px;
+}
+.mb-tabs { display: none; }
+.sp-top-t { flex: 1; line-height: 1.15; }
+.sp-top-t b { display: block; font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+.sp-top-t small { display: block; color: var(--mute); font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.net-bar, .upd-bar { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 16px; font-size: 13px; font-weight: 700; }
+.net-bar { background: #341416; color: #ffd1d1; }
+.upd-bar { background: var(--accent); color: var(--accent-ink); }
+.stepper { display: grid; grid-template-columns: 38px minmax(0, 1fr) 38px; }
+.sm-line .stepper input { border-radius: 0; padding: 0 2px; width: 100%; }
+.stepper button { border: 0; background: var(--soft-2); color: var(--ink); display: grid; place-items: center; min-height: 40px; }
+.stepper button:first-child { border-radius: 10px 0 0 10px; }
+.stepper button:last-child { border-radius: 0 10px 10px 0; }
+.sm-line { grid-template-columns: minmax(0, 1fr) 140px 40px; }
+.quick { display: grid; gap: 8px; }
+.quick a { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); }
+.quick a:active { background: var(--soft-2); }
+.quick i { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-3); flex: none; }
+.quick a:first-child i { background: var(--accent); color: var(--accent-ink); }
+.quick b { display: block; font-size: 16px; }
+.quick small { color: var(--mute); }
+.mb-only { display: none; }
+.app-get p { margin: 4px 0 12px; font-size: 14px; }
+.var-wrap { overflow-x: auto; }
+.img-grid .cam { display: none; }
+@media (pointer: coarse) { .img-grid .cam { display: grid; } }
+
+/* Ilovada matn tasodifan belgilanib qolmasin, bosilganda ko'k chaqnash bo'lmasin */
+.native { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+.native body { user-select: none; -webkit-user-select: none; overscroll-behavior-y: none; }
+.native :is(input, textarea) { user-select: text; -webkit-user-select: text; }
+
+@media (max-width: 900px) {
+  /* iOS 16px dan kichik maydonda sahifani kattalashtirib yuboradi */
+  .input, .field input, .field select, .field textarea, .var-tbl input, .sm-line input { font-size: 16px; }
+  .sp-side { display: none; }
+  .sp-top { padding: calc(10px + var(--sat)) 16px 10px; }
+  .sp-top .icon-btn { width: 44px; height: 44px; }
+  .sp-main { padding: 16px 14px calc(var(--tab-h) + var(--sab) + 28px); }
+  .mb-hide { display: none; }
+  .mb-only.btn { display: flex; width: 100%; min-height: 52px; margin-top: 14px; }
+  .kpis-stock .kpi:nth-child(n+3) { display: none; }
+  .mb-tabs { display: grid; grid-template-columns: 1fr 1fr 64px 1fr 1fr; align-items: center; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    height: calc(var(--tab-h) + var(--sab)); padding: 0 4px var(--sab); background: rgba(14, 15, 18, .97); border-top: 1px solid var(--line); }
+  .mb-tabs a { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--mute); font-size: 11px; font-weight: 700; }
+  .mb-tabs a.active { color: var(--accent-3); }
+  .mb-tabs a.active::before { content: ''; position: absolute; top: -1px; width: 28px; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); }
+  .mb-tabs em { position: absolute; top: 5px; left: calc(50% + 6px); min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--bad); color: #1a0505; font: 800 10px/17px inherit; font-size: 10px; line-height: 17px; font-style: normal; text-align: center; }
+  .mb-plus { width: 54px; height: 54px; margin: -18px auto 0; border: 4px solid var(--bg); box-sizing: content-box; border-radius: 18px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; }
+  .mb-plus:active { background: var(--accent-3); }
+  .toasts { bottom: calc(var(--tab-h) + var(--sab) + 22px); }
+  .acts3 { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .acts3 .btn { padding: 0 6px; font-size: 14px; }
+}
+
+@media (max-width: 700px) {
+  .sp-head { margin-bottom: 16px; gap: 12px; }
+  .sp-head p { font-size: 14px; }
+  .kpis { gap: 10px; margin-bottom: 10px; }
+  .kpi { padding: 14px; border-radius: 16px; }
+  .kpi small { font-size: 12px; display: block; }
+  .card { padding: 16px; border-radius: 18px; }
+  .dash { gap: 10px; }
+  .chart { height: 150px; gap: 3px; }
+  .toolbar { gap: 8px; }
+  .toolbar .input { max-width: none; width: 100%; min-height: 46px; }
+  .toolbar .chips { max-width: 100%; }
+  .acc-row { flex-wrap: nowrap; }
+
+  /* Jadvallar telefonda kartochkaga aylanadi */
+  .tbl-wrap { background: none; border: 0; box-shadow: none; overflow: visible; border-radius: 0; }
+  .tbl, .tbl tbody { display: block; }
+  .tbl thead { display: none; }
+  .tbl tr { display: grid; gap: 4px 12px; align-items: center; padding: 12px; margin-bottom: 8px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+  .tbl td { display: block; padding: 0; border: 0; }
+  .tbl .prod { min-width: 0; }
+  .tbl .prod img, .tbl .prod .ph, .tbl .prod .ph-img { width: 52px; height: 62px; border-radius: 10px; }
+  .tbl .prod b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
+
+  .tbl-prods tr { grid-template-columns: minmax(0, 1fr) auto; }
+  .tbl-prods td:nth-child(1) { grid-row: 1 / 3; }
+  .tbl-prods td:nth-child(3) { grid-column: 2; grid-row: 1; font-weight: 700; }
+  .tbl-prods td:nth-child(4) { grid-column: 2; grid-row: 2; }
+  .tbl-prods td:nth-child(4)::after { content: ' dona'; color: var(--mute); font-size: 12px; font-weight: 600; }
+  .tbl-prods td:is(:nth-child(2), :nth-child(5), :nth-child(6), :nth-child(7)) { display: none; }
+
+  .tbl-moves tr { grid-template-columns: minmax(0, 1fr) auto; }
+  .tbl-moves td:nth-child(3) { grid-column: 1; grid-row: 1 / 3; }
+  .tbl-moves td:nth-child(4) { grid-column: 2; grid-row: 1; font-size: 19px; }
+  .tbl-moves td:nth-child(2) { grid-column: 2; grid-row: 2; justify-self: end; }
+  .tbl-moves td:nth-child(1) { grid-column: 1; grid-row: 3; font-size: 12px; }
+  .tbl-moves td:nth-child(5) { grid-column: 2; grid-row: 3; font-size: 12px; }
+  .tbl-moves td:nth-child(6) { grid-column: 1 / -1; font-size: 13px; }
+  .tbl-moves td:nth-child(6):empty { display: none; }
+
+  .tbl-stock tr { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; }
+  .tbl-stock td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .tbl-stock td:nth-child(3)::after { content: ' dona'; color: var(--mute); font-size: 12px; font-weight: 600; }
+  .tbl-stock td:is(:nth-child(4), :nth-child(5)) { display: none; }
+  .tbl-stock .ostat { gap: 8px; }
+  .tbl-stock .ostat .badge { height: 38px !important; padding: 0 12px; font-size: 14px !important; }
+
+  /* Variantlar: o'lcham, rang, qoldiq — artikulsiz */
+  .var-tbl th:nth-child(3), .var-tbl td:nth-child(3) { display: none; }
+  .var-tbl th:nth-child(1) { width: 25%; }
+  .var-tbl th:nth-child(4) { width: 24% !important; }
+  .var-tbl input { min-height: 44px; }
+
+  .sm-line { grid-template-columns: minmax(0, 1fr) 40px; }
+  .sm-line > div:first-child { grid-column: 1; }
+  .sm-line .stepper { grid-row: 2; grid-column: 1 / -1; grid-template-columns: 56px minmax(0, 1fr) 56px; }
+  .sm-line .stepper :is(button, input) { min-height: 46px; }
+}
+@media (max-width: 600px) {
+  .modal { max-height: calc(100dvh - var(--sat) - 24px); padding: 20px 16px calc(20px + var(--sab)); overscroll-behavior: contain; }
+  .modal { max-width: 100vw; }
+  .modal .row:has(> .btn.lg) { flex-wrap: nowrap; }
+  .modal .btn.lg { flex: 1; padding: 0 12px; flex-wrap: nowrap; white-space: nowrap; }
+  .modal .btn.lg svg { flex: none; }
+}
+@media (max-width: 860px) {
+  .lg { min-height: 100dvh; }
+  .lg-panel { min-height: 100dvh; padding: calc(24px + var(--sat)) 20px calc(24px + var(--sab)); }
+}

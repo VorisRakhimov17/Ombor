@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { dateTime, som, useApi } from '../lib.jsx';
-import { Empty, Img, Spinner } from '../ui.jsx';
+import { Empty, Img, LoadError, Spinner } from '../ui.jsx';
 
 const T = {
   in: ['Kirim', 'ok'],
@@ -12,7 +12,7 @@ const CH = { online: 'Onlayn', offline: '', manual: '' };
 
 export default function Movements() {
   const [type, setType] = useState('');
-  const { data, loading } = useApi('/supplier/movements?type=' + type);
+  const { data, loading, error, reload } = useApi('/supplier/movements?type=' + type, { live: true });
   return (
     <>
       <div className="sp-head"><div><h1>Harakatlar tarixi</h1><p>Omborga kirgan va chiqqan har bir dona shu yerda — kim, qachon, qancha.</p></div></div>
@@ -22,9 +22,9 @@ export default function Movements() {
           {Object.entries(T).map(([k, [n]]) => <button key={k} className={'chip' + (type === k ? ' on' : '')} onClick={() => setType(k)}>{n}</button>)}
         </div>
       </div>
-      {loading && !data ? <Spinner /> : !data?.length ? <div className="card"><Empty title="Hali harakat yo'q" /></div> : (
+      {loading && !data ? <Spinner /> : error ? <LoadError text={error} onRetry={reload} /> : !data?.length ? <div className="card"><Empty title="Hali harakat yo'q" /></div> : (
         <div className="tbl-wrap">
-          <table className="tbl">
+          <table className="tbl tbl-moves">
             <thead><tr><th>Vaqt</th><th>Amal</th><th>Mahsulot</th><th className="r">Miqdor</th><th className="r">Narx</th><th>Izoh</th></tr></thead>
             <tbody>
               {data.map((m) => (

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { SEASONS, api, num, som, useApi, useToast } from '../lib.jsx';
-import { Empty, Icon, Img, Spinner } from '../ui.jsx';
+import { SEASONS, api, asset, num, shrinkImage, som, useApi, useToast } from '../lib.jsx';
+import { Empty, Icon, Img, LoadError, Spinner } from '../ui.jsx';
 
 export function SellerProducts() {
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('');
-  const { data, loading } = useApi(`/supplier/products?q=${encodeURIComponent(q)}&status=${status}`);
+  const { data, loading, error, reload } = useApi(`/supplier/products?q=${encodeURIComponent(q)}&status=${status}`, { live: true });
   return (
     <>
       <div className="sp-head">
@@ -19,11 +19,11 @@ export function SellerProducts() {
           {[['', 'Hammasi'], ['active', 'Sotuvda'], ['draft', 'Qoralama']].map(([k, n]) => <button key={k} className={'chip' + (status === k ? ' on' : '')} onClick={() => setStatus(k)}>{n}</button>)}
         </div>
       </div>
-      {loading && !data ? <Spinner /> : !data?.length ? (
+      {loading && !data ? <Spinner /> : error ? <LoadError text={error} onRetry={reload} /> : !data?.length ? (
         <div className="card"><Empty title="Mahsulot yo'q" text="Birinchi mahsulotingizni qo'shing — o'lcham va ranglar bo'yicha qoldiq bilan." action={<Link to="/seller/products/new" className="btn accent">Mahsulot qo'shish</Link>} /></div>
       ) : (
         <div className="tbl-wrap">
-          <table className="tbl">
+          <table className="tbl tbl-prods">
             <thead><tr><th>Mahsulot</th><th>Mavsum</th><th className="r">Narx</th><th className="r">Qoldiq</th><th className="r">Sotilgan</th><th>Holat</th><th /></tr></thead>
             <tbody>
               {data.map((p) => (
@@ -70,7 +70,7 @@ export function ProductEdit() {
   }, [loaded.data]);
 
   const colors = useMemo(() => p ? [...new Set(p.variants.map((v) => v.color))] : [], [p]);
-  if (!p) return loaded.error ? <Empty title="Topilmadi" /> : <Spinner />;
+  if (!p) return loaded.error ? <LoadError text={loaded.error} onRetry={loaded.reload} /> : <Spinner />;
   const set = (k) => (e) => setP((x) => ({ ...x, [k]: e.target.value }));
 
   const addSizes = (sizes, color) => {
@@ -87,8 +87,9 @@ export function ProductEdit() {
     setUploading(true);
     try {
       const fd = new FormData();
-      [...files].slice(0, 8 - p.images.length).forEach((f) => fd.append('images', f));
+      for (const f of [...files].slice(0, 8 - p.images.length)) fd.append('images', await shrinkImage(f));
       const r = await api('/supplier/upload', { method: 'POST', form: fd });
+      if (!r.urls.length) throw new Error('Bu formatdagi rasm qabul qilinmaydi (JPG, PNG yoki WEBP kerak)');
       setP((x) => ({ ...x, images: [...x.images, ...r.urls] }));
     } catch (e) { toast(e.message, 'bad'); }
     setUploading(false);
@@ -161,7 +162,7 @@ export function ProductEdit() {
               <button type="button" className="btn ghost sm" onClick={() => setP((x) => ({ ...x, variants: [...x.variants, { size: '', color: newColor.trim(), sku: '', stock: 0 }] }))}>+ Bitta qator</button>
             </div>
             {p.variants.length ? (
-              <div style={{ overflowX: 'auto' }}>
+              <div className="var-wrap">
                 <table className="var-tbl">
                   <thead><tr><th>O'lcham</th><th>Rang</th><th>Artikul (SKU)</th><th style={{ width: 110 }}>Qoldiq</th><th style={{ width: 44 }} /></tr></thead>
                   <tbody>
@@ -196,19 +197,25 @@ export function ProductEdit() {
             <div className="img-grid">
               {p.images.map((src, i) => (
                 <div className="im" key={src}>
-                  <img src={src} alt="" />
+                  <img src={asset(src)} alt="" />
                   {i === 0 && <span className="badge ink first">Asosiy</span>}
                   <button type="button" aria-label="Rasmni olib tashlash" onClick={() => setP((x) => ({ ...x, images: x.images.filter((u) => u !== src) }))}>×</button>
                 </div>
               ))}
               {p.images.length < 8 && (
                 <label className="add">
-                  <input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
+                  <input type="file" accept="image/*" multiple hidden onChange={(e) => { upload([...e.target.files]); e.target.value = ''; }} />
                   {uploading ? 'Yuklanmoqda…' : <span><Icon name="plus" /><br />Rasm qo'shish</span>}
                 </label>
               )}
+              {p.images.length < 8 && !uploading && (
+                <label className="add cam">
+                  <input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { upload([...e.target.files]); e.target.value = ''; }} />
+                  <span><Icon name="camera" /><br />Suratga olish</span>
+                </label>
+              )}
             </div>
-            <p className="muted" style={{ fontSize: 13, marginBottom: 0 }}>JPG, PNG yoki WEBP, 5 MB gacha. Ranglar tartibida yuklasangiz, xaridor rang tanlaganda mos rasm chiqadi.</p>
+            <p className="muted" style={{ fontSize: 13, marginBottom: 0 }}>JPG, PNG yoki WEBP — katta rasm o'zi kichraytiriladi. Ranglar tartibida yuklasangiz, xaridor rang tanlaganda mos rasm chiqadi.</p>
           </div>
 
           <div className="card" style={{ display: 'grid', gap: 12 }}>
@@ -221,6 +228,7 @@ export function ProductEdit() {
           </div>
         </div>
       </div>
+      <button className="btn accent mb-only" disabled={busy}>{busy ? 'Saqlanmoqda…' : 'Saqlash'}</button>
     </form>
   );
 }

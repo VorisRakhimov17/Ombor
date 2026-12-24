@@ -1,0 +1,41 @@
+# iOS ilovasi Mac talab qiladi — GitHub'ning Mac kompyuterida yig'ib, simulyatorda ochib tekshiramiz.
+name: iOS
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['client/**', '.github/workflows/ios.yml', 'package-lock.json']
+permissions:
+  contents: read
+concurrency: { group: ios, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build:app -w client
+      - run: npx cap sync ios
+        working-directory: client
+      - name: Xcode build (simulyator, imzosiz)
+        working-directory: client/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -60
+      - name: Simulyatorda ochib ko'rish
+        working-directory: client/ios/App
+        run: |
+          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name|startswith("iPhone"))][-1].udid')
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID"
+          xcrun simctl install "$UDID" build/Build/Products/Release-iphonesimulator/App.app
+          xcrun simctl launch "$UDID" uz.levyonok.ombor
+          sleep 25
+          xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/ios.png"
+          xcrun simctl spawn "$UDID" launchctl list | grep uz.levyonok.ombor
+      - uses: actions/upload-artifact@v4
+        with: { name: ios-ekran, path: '${{ runner.temp }}/ios.png' }

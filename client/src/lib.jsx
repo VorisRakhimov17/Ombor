@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { buzz } from './native.js';
 
 /* ---------- API ---------- */
 const TOKEN_KEY = 'ombor_token';
@@ -7,12 +8,24 @@ const ls = {
   set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* xotira yopiq */ } },
 };
 
+// Saytda bo'sh (server bilan bir manzil), mobil ilovada — https://renziz.uz (.env.app)
+export const API_BASE = import.meta.env.VITE_API_BASE || '';
+/** Serverdagi rasm yo'li: ilovada to'liq manzil kerak */
+export const asset = (src) => (src && src.startsWith('/uploads/') ? API_BASE + src : src);
+
 export async function api(path, { method = 'GET', body, form } = {}) {
   const headers = {};
   const token = ls.get(TOKEN_KEY, null);
   if (token) headers.Authorization = 'Bearer ' + token;
   if (body) headers['Content-Type'] = 'application/json';
-  const res = await fetch('/api' + path, { method, headers, body: form || (body ? JSON.stringify(body) : undefined) });
+  let res;
+  try {
+    res = await fetch(API_BASE + '/api' + path, {
+      method, headers, body: form || (body ? JSON.stringify(body) : undefined),
+      // Zaif internetda o'qish so'rovi osilib qolmasin. Yozish so'rovini uzmaymiz — natijasi noma'lum qoladi.
+      signal: method === 'GET' ? AbortSignal.timeout?.(20000) : undefined,
+    });
+  } catch { throw new Error('Internet aloqasi yo\'q. Ulanishni tekshirib, qayta urinib ko\'ring.'); }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const e = new Error(data.error || 'Server bilan bog\'lanib bo\'lmadi');
@@ -22,8 +35,13 @@ export async function api(path, { method = 'GET', body, form } = {}) {
   return data;
 }
 
-/** GET so'rov: { data, loading, error, reload } */
-export function useApi(path) {
+const LIVE_MS = 20000;
+/** Bir amalga bitta kalit: aloqa uzilib qayta yuborilsa, server ikkinchi marta yozmaydi */
+export const newOpId = () => crypto.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
+
+/** GET so'rov: { data, loading, error, reload }.
+ *  live: sayt va ilova bir xil ko'rsatib tursin — sahifa ochiq turganda va unga qaytganda jimgina yangilanadi */
+export function useApi(path, { live = false } = {}) {
   const [state, setState] = useState({ data: null, loading: !!path, error: null });
   const load = useCallback(() => {
     if (!path) return;
@@ -35,6 +53,19 @@ export function useApi(path) {
     return () => { alive = false; };
   }, [path]);
   useEffect(load, [load]);
+  useEffect(() => {
+    if (!live || !path) return;
+    let alive = true, busy = false;
+    const refresh = () => {
+      if (busy || document.hidden) return;
+      busy = true;
+      api(path).then((data) => alive && setState({ data, loading: false, error: null })).catch(() => {}).finally(() => { busy = false; });
+    };
+    const t = setInterval(refresh, LIVE_MS);
+    const evs = [[document, 'visibilitychange'], [window, 'online'], [window, 'app-resume']];
+    evs.forEach(([el, e]) => el.addEventListener(e, refresh));
+    return () => { alive = false; clearInterval(t); evs.forEach(([el, e]) => el.removeEventListener(e, refresh)); };
+  }, [path, live]);
   return { ...state, reload: load };
 }
 
@@ -74,6 +105,7 @@ export function ToastProvider({ children }) {
   const [list, setList] = useState([]);
   const push = useCallback((text, type = 'ok') => {
     const id = Math.random();
+    buzz(type !== 'bad');
     setList((l) => [...l, { id, text, type }]);
     setTimeout(() => setList((l) => l.filter((t) => t.id !== id)), 3000);
   }, []);
@@ -167,3 +199,19 @@ export function FavProvider({ children }) {
   return <FavCtx.Provider value={value}>{children}</FavCtx.Provider>;
 }
 export const useFav = () => useContext(FavCtx);
+
+/* ---------- Rasmni yuklashdan oldin kichraytirish (telefon kamerasi 5 MB dan katta rasm beradi) ---------- */
+export async function shrinkImage(file, max = 1600) {
+  if (file.size < 600 * 1024 && /^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.86));
+    return blob ? new File([blob], 'rasm.jpg', { type: 'image/jpeg' }) : file;
+  } catch { return file; }
+}

@@ -8,3 +8,8 @@ client/dist/
 .pgdata/
 .claude/
 rasmlar/
+qollanma/
+client/dist-app/
+# Android imzo kaliti — hech qachon git'ga qo'shilmaydi
+kalit/
+server/ilova/

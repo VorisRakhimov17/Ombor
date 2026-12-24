@@ -116,3 +116,11 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS username TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS users_username_key ON users (lower(username));
 ALTER TABLE users ADD COLUMN IF NOT EXISTS staff_store_id INT REFERENCES stores(id) ON DELETE SET NULL;
 ALTER TABLE users ALTER COLUMN phone DROP NOT NULL;
+
+-- Bajarilgan ombor amallari kaliti: aloqa uzilib qayta yuborilgan kirim/sotuv ikki marta yozilmasin
+CREATE TABLE IF NOT EXISTS stock_ops (
+  store_id   INT NOT NULL REFERENCES stores(id) ON DELETE CASCADE,
+  op_id      TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (store_id, op_id)
+);

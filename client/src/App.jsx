@@ -8,6 +8,7 @@ import Inventory from './seller/Inventory.jsx';
 import Movements from './seller/Movements.jsx';
 import Settings from './seller/Settings.jsx';
 import { useAuth } from './lib.jsx';
+import { hideSplash } from './native.js';
 import { Spinner } from './ui.jsx';
 
 // Levyonok hozircha faqat ombor tizimi: har qanday sahifa avval login so'raydi.
@@ -31,6 +32,8 @@ function RequireSupplier() {
 }
 
 export default function App() {
+  const { ready } = useAuth();
+  useEffect(() => { if (ready) hideSplash(); }, [ready]);
   return (
     <>
       <ScrollTop />
