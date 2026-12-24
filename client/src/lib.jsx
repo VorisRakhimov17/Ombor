@@ -8,7 +8,7 @@ const ls = {
   set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* xotira yopiq */ } },
 };
 
-// Saytda bo'sh (server bilan bir manzil), mobil ilovada — https://renziz.uz (.env.app)
+// Saytda bo'sh (server bilan bir manzil), mobil ilovada — https://levyonok.uz (.env.app)
 export const API_BASE = import.meta.env.VITE_API_BASE || '';
 /** Serverdagi rasm yo'li: ilovada to'liq manzil kerak */
 export const asset = (src) => (src && src.startsWith('/uploads/') ? API_BASE + src : src);

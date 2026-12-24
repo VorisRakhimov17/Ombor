@@ -60,7 +60,7 @@ Serverda `server/.env`: haqiqiy `DATABASE_URL`, uzun tasodifiy `JWT_SECRET`, `PO
 
 Ilova sayt bilan **bitta kod** (`client/src`) va **bitta server/baza**dan ishlaydi — [Capacitor](https://capacitorjs.com) orqali. Server manzili: `client/.env.app`.
 
-- **Android:** `client/package.json` dagi `version` ni oshirib, `bash deploy/ilova.sh` — APK yig'iladi, imzolanadi va `https://renziz.uz/ilova/levyonok.apk` ga joylanadi. Telefondagi ilova yangi versiyani o'zi taklif qiladi.
+- **Android:** `client/package.json` dagi `version` ni oshirib, `bash deploy/ilova.sh` — APK yig'iladi, imzolanadi va `https://levyonok.uz/ilova/levyonok.apk` ga joylanadi. Telefondagi ilova yangi versiyani o'zi taklif qiladi.
 - **Imzo kaliti** `kalit/` papkasida (git'ga kirmaydi). Yo'qolsa, o'rnatilgan ilovalarni yangilab bo'lmaydi — nusxasini saqlang.
 - **iOS:** loyiha `client/ios`. Mac kerak, shuning uchun GitHub Actions (`.github/workflows/ios.yml`) yig'ib tekshiradi. iPhone'ga / App Store'ga chiqarish uchun Apple Developer hisobi kerak. Ungacha: Safari → «Ulashish» → «Bosh ekranga qo'shish».
 

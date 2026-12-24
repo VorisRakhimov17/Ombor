@@ -1,2 +1,2 @@
 # Mobil ilova yig'ish rejimi (vite build --mode app)
-VITE_API_BASE=https://renziz.uz
+VITE_API_BASE=https://levyonok.uz
