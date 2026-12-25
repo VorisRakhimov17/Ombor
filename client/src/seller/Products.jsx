@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { SEASONS, api, asset, num, shrinkImage, som, useApi, useToast } from '../lib.jsx';
+import { SEASONS, api, asset, num, som, uploadImages, useApi, useToast } from '../lib.jsx';
 import { Empty, Icon, Img, LoadError, Spinner } from '../ui.jsx';
 
 export function SellerProducts() {
@@ -86,11 +86,8 @@ export function ProductEdit() {
     if (!files.length) return;
     setUploading(true);
     try {
-      const fd = new FormData();
-      for (const f of [...files].slice(0, 8 - p.images.length)) fd.append('images', await shrinkImage(f));
-      const r = await api('/supplier/upload', { method: 'POST', form: fd });
-      if (!r.urls.length) throw new Error('Bu formatdagi rasm qabul qilinmaydi (JPG, PNG yoki WEBP kerak)');
-      setP((x) => ({ ...x, images: [...x.images, ...r.urls] }));
+      const urls = await uploadImages([...files].slice(0, 8 - p.images.length));
+      setP((x) => ({ ...x, images: [...x.images, ...urls] }));
     } catch (e) { toast(e.message, 'bad'); }
     setUploading(false);
   };

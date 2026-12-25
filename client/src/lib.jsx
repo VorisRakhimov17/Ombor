@@ -215,3 +215,25 @@ export async function shrinkImage(file, max = 1600) {
     return blob ? new File([blob], 'rasm.jpg', { type: 'image/jpeg' }) : file;
   } catch { return file; }
 }
+
+/** Rasmlarni kichraytirib serverga yuklaydi, manzillarini qaytaradi */
+export async function uploadImages(files) {
+  const fd = new FormData();
+  for (const f of files) fd.append('images', await shrinkImage(f));
+  const { urls } = await api('/supplier/upload', { method: 'POST', form: fd });
+  if (!urls.length) throw new Error('Bu formatdagi rasm qabul qilinmaydi (JPG, PNG yoki WEBP kerak)');
+  return urls;
+}
+
+/* ---------- Telefon ekranimi (sodda ko'rinish) ---------- */
+const PHONE = '(max-width: 900px)';
+export function useIsPhone() {
+  const [on, setOn] = useState(() => window.matchMedia(PHONE).matches);
+  useEffect(() => {
+    const m = window.matchMedia(PHONE);
+    const f = () => setOn(m.matches);
+    m.addEventListener('change', f);
+    return () => m.removeEventListener('change', f);
+  }, []);
+  return on;
+}

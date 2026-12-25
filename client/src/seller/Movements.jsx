@@ -15,7 +15,7 @@ export default function Movements() {
   const { data, loading, error, reload } = useApi('/supplier/movements?type=' + type, { live: true });
   return (
     <>
-      <div className="sp-head"><div><h1>Harakatlar tarixi</h1><p>Omborga kirgan va chiqqan har bir dona shu yerda — kim, qachon, qancha.</p></div></div>
+      <div className="sp-head"><div><h1>Tarix</h1><p className="mb-hide">Omborga kirgan va chiqqan har bir dona shu yerda — kim, qachon, qancha.</p></div></div>
       <div className="toolbar">
         <div className="chips">
           <button className={'chip' + (!type ? ' on' : '')} onClick={() => setType('')}>Hammasi</button>

@@ -23,7 +23,7 @@ export default function Settings() {
   return (
     <div style={{ maxWidth: 720, display: 'grid', gap: 14 }}>
     <form onSubmit={save}>
-      <div className="sp-head"><div><h1>Sozlamalar</h1><p>Ombor nomi, aloqa ma'lumotlari va kam qoldiq chegarasi.</p></div>
+      <div className="sp-head"><div><h1>Sozlamalar</h1><p className="mb-hide">Ombor nomi, aloqa ma'lumotlari va kam qoldiq chegarasi.</p></div>
         <button className="btn accent" disabled={busy}>{busy ? 'Saqlanmoqda…' : 'Saqlash'}</button></div>
       <div className="card" style={{ display: 'grid', gap: 14 }}>
         <label className="field">Ombor (do'kon) nomi<input required value={f.name} onChange={ch('name')} /></label>

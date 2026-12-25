@@ -127,8 +127,8 @@ export default function Login() {
           <span>{ping === -1 ? 'Server bilan aloqa yo\'q' : ping ? `Server tayyor · ${ping} ms` : 'Server tekshirilmoqda'}</span>
           <span className="lg-sep" />
           <span>v{pkg.version}</span>
-          <span className="lg-sep" />
-          <span>Toshkent {clockFmt.format(now)}</span>
+          <span className="lg-sep mb-hide" />
+          <span className="mb-hide">Toshkent {clockFmt.format(now)}</span>
         </footer>
       </aside>
 

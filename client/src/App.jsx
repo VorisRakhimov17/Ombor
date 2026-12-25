@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import Login from './Login.jsx';
 import SellerLayout from './seller/Layout.jsx';
 import Dashboard from './seller/Dashboard.jsx';
@@ -7,12 +7,18 @@ import { SellerProducts, ProductEdit } from './seller/Products.jsx';
 import Inventory from './seller/Inventory.jsx';
 import Movements from './seller/Movements.jsx';
 import Settings from './seller/Settings.jsx';
-import { useAuth } from './lib.jsx';
+import { SimpleForm, SimpleHome, SimpleList, SimpleProduct, SimpleStock } from './seller/Simple.jsx';
+import { useAuth, useIsPhone } from './lib.jsx';
 import { hideSplash } from './native.js';
 import { Spinner } from './ui.jsx';
 
 // Levyonok hozircha faqat ombor tizimi: har qanday sahifa avval login so'raydi.
 // Marketplace sahifalari (src/shop) kodda saqlanib turibdi — kerak bo'lganda qayta ulanadi.
+
+// Telefondagi kirim/sotuv manzili kompyuterda ochilsa — Ombor sahifasidagi oyna
+function StockDesk() {
+  return <Navigate to={'/seller/inventory?do=' + useParams().type} replace />;
+}
 
 function ScrollTop() {
   const { pathname } = useLocation();
@@ -31,6 +37,11 @@ function RequireSupplier() {
   return <Outlet />;
 }
 
+// Telefonda sodda ekran, kompyuterda to'liq kabinet
+function Pick({ phone, desk }) {
+  return useIsPhone() ? phone : desk;
+}
+
 export default function App() {
   const { ready } = useAuth();
   useEffect(() => { if (ready) hideSplash(); }, [ready]);
@@ -41,11 +52,13 @@ export default function App() {
         <Route path="login" element={<Login />} />
         <Route path="seller" element={<RequireSupplier />}>
           <Route element={<SellerLayout />}>
-            <Route index element={<Dashboard />} />
-            <Route path="products" element={<SellerProducts />} />
-            <Route path="products/new" element={<ProductEdit />} />
-            <Route path="products/:id" element={<ProductEdit />} />
-            <Route path="inventory" element={<Inventory />} />
+            <Route index element={<Pick phone={<SimpleHome />} desk={<Dashboard />} />} />
+            <Route path="products" element={<Pick phone={<Navigate to="/seller/inventory" replace />} desk={<SellerProducts />} />} />
+            <Route path="products/new" element={<Pick phone={<SimpleForm />} desk={<ProductEdit />} />} />
+            <Route path="products/:id" element={<Pick phone={<SimpleProduct />} desk={<ProductEdit />} />} />
+            <Route path="products/:id/edit" element={<Pick phone={<SimpleForm />} desk={<ProductEdit />} />} />
+            <Route path="stock/:type/:id?" element={<Pick phone={<SimpleStock />} desk={<StockDesk />} />} />
+            <Route path="inventory" element={<Pick phone={<SimpleList />} desk={<Inventory />} />} />
             <Route path="movements" element={<Movements />} />
             <Route path="settings" element={<Settings />} />
           </Route>

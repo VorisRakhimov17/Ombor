@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { API_BASE, useApi, useAuth } from '../lib.jsx';
+import { API_BASE, useApi, useAuth, useIsPhone } from '../lib.jsx';
 import { platform } from '../native.js';
-import { Icon, LevyonokMark, Logo, Modal } from '../ui.jsx';
+import { Icon, LevyonokMark, Logo } from '../ui.jsx';
 import pkg from '../../package.json';
 
 function useOnline() {
@@ -31,21 +31,25 @@ function useUpdate() {
   return ver;
 }
 
-const QUICK = [
-  ['/seller/inventory?do=in', 'in', 'Kirim', 'Omborga yangi tovar keldi'],
-  ['/seller/inventory?do=sale', 'out', 'Sotuv', 'Sotilgan juftlarni ayirish'],
-  ['/seller/products/new', 'plus', 'Yangi mahsulot', 'Rasm, narx va o\'lchamlar bilan'],
-  ['/seller/inventory?do=adjust', 'refresh', 'Tuzatish', 'Sanoqdan keyin qoldiqni to\'g\'rilash'],
-];
-
 export default function SellerLayout() {
   const { user, logout } = useAuth();
   const nav = useNavigate();
   const loc = useLocation();
   const online = useOnline();
   const update = useUpdate();
-  const [quick, setQuick] = useState(false);
-  const closeQuick = useCallback(() => setQuick(false), []);
+  // Telefonda bitta ish bajarilayotgan ekran: menyu yashiriladi, faqat «orqaga» va «saqlash» qoladi
+  const task = useIsPhone() && /^\/seller\/(stock|products)\//.test(loc.pathname);
+  // Klaviatura ochilganda yozilayotgan katak «Saqlash» tugmasi ortida qolmasin
+  useEffect(() => {
+    if (!task) return;
+    const show = () => {
+      const el = document.activeElement;
+      if (el?.matches?.('input, textarea')) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' }));
+    };
+    window.addEventListener('resize', show);
+    window.visualViewport?.addEventListener('resize', show);
+    return () => { window.removeEventListener('resize', show); window.visualViewport?.removeEventListener('resize', show); };
+  }, [task]);
   const stats = useApi('/supplier/stats?nav=' + loc.pathname);
   const low = stats.data?.low_variants || null;
 
@@ -56,12 +60,12 @@ export default function SellerLayout() {
     ['/seller/movements', 'history', 'Harakatlar tarixi'],
     ['/seller/settings', 'settings', 'Sozlamalar'],
   ];
-  const tab = ([to, icon, , cnt, end], name) => (
-    <NavLink key={to} to={to} end={end}><Icon name={icon} size={23} /><span>{name}</span>{cnt ? <em>{cnt > 99 ? '99+' : cnt}</em> : null}</NavLink>
+  const tab = ([to, icon, , , end], name) => (
+    <NavLink key={to} to={to} end={end}><Icon name={icon} size={23} /><span>{name}</span></NavLink>
   );
 
   return (
-    <div className="sp">
+    <div className={'sp' + (task ? ' task' : '')}>
       <aside className="sp-side">
         <Logo dark />
         <div className="sp-store">
@@ -88,21 +92,12 @@ export default function SellerLayout() {
         <main className="sp-main"><Outlet /></main>
       </div>
 
-      <nav className="mb-tabs" aria-label="Asosiy menyu">
-        {tab(items[0], 'Boshqaruv')}
-        {tab(items[1], 'Mahsulotlar')}
-        <button className="mb-plus" onClick={() => setQuick(true)} aria-label="Tezkor amal"><Icon name="plus" size={26} /></button>
-        {tab(items[2], 'Ombor')}
-        {tab(items[3], 'Tarix')}
-      </nav>
-      {quick && (
-        <Modal title="Tezkor amal" onClose={closeQuick} width={440}>
-          <div className="quick">
-            {QUICK.map(([to, icon, name, text]) => (
-              <Link key={to} to={to} onClick={closeQuick}><i><Icon name={icon} size={22} /></i><div><b>{name}</b><small>{text}</small></div></Link>
-            ))}
-          </div>
-        </Modal>
+      {!task && (
+        <nav className="mb-tabs" aria-label="Asosiy menyu">
+          {tab(['/seller', 'home', , null, true], 'Bosh sahifa')}
+          {tab(items[2], 'Ombor')}
+          {tab(items[3], 'Tarix')}
+        </nav>
       )}
     </div>
   );
