@@ -131,24 +131,13 @@ export function SimpleHome() {
   const { user } = useAuth();
   const { data: s, error, reload } = useApi('/supplier/stats', { live: true });
   if (!s) return error ? <LoadError text={error} onRetry={reload} /> : <Spinner />;
-  const hello = <h1 className="ez-hello">Salom, {user.name.split(' ')[0]}!</h1>;
-  if (!s.products) {
-    return (
-      <>
-        {hello}
-        <p className="ez-lead">Ombor hozircha bo'sh. Birinchi mahsulotni qo'shing: suratga oling, narxi va sonini yozing.</p>
-        <Link to="/seller/products/new" className="ez-act main"><i><Icon name="camera" size={32} /></i><div><b>Mahsulot qo'shish</b><small>Shundan boshlanadi</small></div></Link>
-      </>
-    );
-  }
   return (
     <>
-      {hello}
+      <h1 className="ez-hello">Salom, {user.name.split(' ')[0]}!</h1>
       <p className="ez-lead">Omborda <b>{num(s.units)} juft</b> bor</p>
       <nav className="ez-acts" aria-label="Asosiy ishlar">
         <Link to="/seller/stock/sale" className="ez-act main"><i><Icon name="out" size={32} /></i><div><b>Sotuv</b><small>Tovar sotildi</small></div></Link>
         <Link to="/seller/stock/in" className="ez-act"><i><Icon name="in" size={32} /></i><div><b>Kirim</b><small>Tovar keldi</small></div></Link>
-        <Link to="/seller/products/new" className="ez-act"><i><Icon name="plus" size={32} /></i><div><b>Yangi mahsulot</b><small>Omborda yo'q modelni qo'shish</small></div></Link>
       </nav>
       <div className="ez-facts">
         <Link to="/seller/movements"><span>Bugun sotildi</span><b>{num(s.sold_today)} <small>juft</small></b><small>{som(s.daily.at(-1).revenue)}</small></Link>
@@ -179,6 +168,7 @@ export function SimpleList() {
   return (
     <>
       <h1 className="ez-title">Ombor</h1>
+      <Link to="/seller/products/new" className="btn accent ez-big ez-add"><Icon name="plus" />Mahsulot qo'shish</Link>
       {list.length > 0 && <Search value={q} onChange={setQ} />}
       {list.length > 0 && (
         <div className="ez-two" role="group" aria-label="Ko'rsatish">
@@ -188,7 +178,6 @@ export function SimpleList() {
       )}
       <div className="ez-list">{shown.map((p) => <Card key={p.id} p={p} to={'/seller/products/' + p.id} />)}</div>
       {!shown.length && <p className="ez-none">{!list.length ? 'Ombor bo\'sh.' : low && !q ? 'Hammasi yetarli, kam qolgani yo\'q.' : 'Bunday mahsulot topilmadi.'}</p>}
-      {!list.length && <Link to="/seller/products/new" className="btn accent ez-big">Mahsulot qo'shish</Link>}
     </>
   );
 }
@@ -253,7 +242,7 @@ export function SimpleStock() {
       <h2 className="ez-ask">{t.pick}</h2>
       {list.length > 5 && <Search value={q} onChange={setQ} />}
       <div className="ez-list">{shown.map((p) => <Card key={p.id} p={p} to={`/seller/stock/${type}/${p.id}`} off={off(p)} />)}</div>
-      {!shown.length && <p className="ez-none">{list.length ? 'Bunday mahsulot topilmadi.' : 'Omborda hali mahsulot yo\'q.'}</p>}
+      {!shown.length && <p className="ez-none">{list.length ? 'Bunday mahsulot topilmadi.' : 'Omborda hali mahsulot yo\'q. «Ombor» bo\'limida qo\'shasiz.'}</p>}
       {type === 'in' && <Link to="/seller/products/new" className="btn ghost ez-big"><Icon name="plus" />Ro'yxatda yo'q, yangi mahsulot</Link>}
     </>
   );

@@ -915,3 +915,4 @@ html:has(.task) { scroll-padding: 90px 0 110px; }
 .ez-top span b { font-size: 20px; color: var(--ink); }
 .ez-worth { margin: 16px 4px 0; font-size: 15px; color: var(--ink-2); }
 .ez-worth b { color: var(--ink); white-space: nowrap; }
+.btn.ez-add { margin-bottom: 14px; }
