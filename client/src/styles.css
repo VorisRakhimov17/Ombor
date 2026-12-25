@@ -777,3 +777,8 @@ a.kpi:hover { border-color: rgba(245, 165, 36, .4); }
   .lg { min-height: 100dvh; }
   .lg-panel { min-height: 100dvh; padding: calc(24px + var(--sat)) 20px calc(24px + var(--sab)); }
 }
+.chip { flex: none; }
+/* Klaviatura ochiq paytda pastki menyu joyni egallamasin */
+@media (max-width: 900px) and (max-height: 560px) {
+  .sp:has(:is(input, textarea):focus) .mb-tabs { display: none; }
+}
