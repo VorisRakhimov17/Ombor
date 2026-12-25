@@ -80,6 +80,53 @@ function Card({ p, to, off }) {
 }
 
 /* ---------- Bosh sahifa ---------- */
+const WEEK = ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'];
+
+/** Sotuv statistikasi: jami juft va summa, kunlar ustunlari. Ustun bosilsa — o'sha kunniki. */
+function Sales({ daily }) {
+  const [n, setN] = useState(7);
+  const [pick, setPick] = useState(null);
+  const days = daily.slice(-n).map((d, i) => {
+    const x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - (n - 1 - i));
+    const ago = n - 1 - i;
+    const dm = `${String(x.getDate()).padStart(2, '0')}.${String(x.getMonth() + 1).padStart(2, '0')}`;
+    return { ago, week: WEEK[x.getDay()], dm, name: ago === 0 ? 'Bugun' : ago === 1 ? 'Kecha' : dm, qty: d.online + d.offline, sum: Number(d.revenue) };
+  });
+  const max = Math.max(1, ...days.map((d) => d.qty));
+  const day = days.find((d) => d.ago === pick);
+  const qty = day ? day.qty : days.reduce((a, d) => a + d.qty, 0);
+  const sum = day ? day.sum : days.reduce((a, d) => a + d.sum, 0);
+  return (
+    <section className="ez-stat">
+      <h2>Statistika</h2>
+      <div className="ez-two" role="group" aria-label="Qaysi davr">
+        {[7, 30].map((k) => <button key={k} className={n === k ? 'on' : ''} aria-pressed={n === k} onClick={() => { setN(k); setPick(null); }}>{k} kun</button>)}
+      </div>
+      <div className="ez-sum" aria-live="polite">
+        <span>{day ? `${day.name} sotildi` : `${n} kunda sotildi`}</span>
+        <b>{num(qty)} juft</b>
+        <strong>{som(sum)}</strong>
+      </div>
+      {daily.some((d) => d.online + d.offline > 0) ? (
+        <>
+          <div className={'ez-bars n' + n}>
+            {days.map((d) => (
+              <button key={d.ago} className={(d.ago === pick ? 'on' : '') + (day && d.ago !== pick ? ' dim' : '')} aria-pressed={d.ago === pick}
+                aria-label={`${d.name}: ${d.qty} juft, ${som(d.sum)}`} onClick={() => setPick(d.ago === pick ? null : d.ago)}>
+                {n === 7 && <em>{d.qty !== 0 && num(d.qty)}</em>}
+                <span><i style={{ height: (Math.max(0, d.qty) / max) * 100 + '%' }} /></span>
+                {n === 7 && <small>{d.ago === 0 ? 'Bugun' : d.week}</small>}
+              </button>
+            ))}
+          </div>
+          {n === 30 && <div className="ez-ends"><span>{days[0].dm}</span><span>Bugun</span></div>}
+          <p className="ez-hint">Kunni bilish uchun ustunni bosing.</p>
+        </>
+      ) : <p className="ez-hint">Birinchi sotuvdan keyin kunlar shu yerda ko'rinadi.</p>}
+    </section>
+  );
+}
+
 export function SimpleHome() {
   const { user } = useAuth();
   const { data: s, error, reload } = useApi('/supplier/stats', { live: true });
@@ -104,9 +151,19 @@ export function SimpleHome() {
         <Link to="/seller/products/new" className="ez-act"><i><Icon name="plus" size={32} /></i><div><b>Yangi mahsulot</b><small>Omborda yo'q modelni qo'shish</small></div></Link>
       </nav>
       <div className="ez-facts">
-        <Link to="/seller/movements"><span>Bugun sotildi</span><b>{num(s.sold_today)} <small>juft</small></b></Link>
+        <Link to="/seller/movements"><span>Bugun sotildi</span><b>{num(s.sold_today)} <small>juft</small></b><small>{som(s.daily.at(-1).revenue)}</small></Link>
         <Link to="/seller/inventory?filter=low"><span>Kam qolgan o'lcham</span><b className={s.low_variants ? 'warn' : ''}>{num(s.low_variants)} <small>ta</small></b></Link>
       </div>
+      <Sales daily={s.daily} />
+      {s.top.length > 0 && (
+        <section className="ez-stat">
+          <h2>Eng ko'p sotilgan <small>30 kunda</small></h2>
+          {s.top.slice(0, 3).map((t) => (
+            <Link key={t.id} to={'/seller/products/' + t.id} className="ez-top"><Img src={t.images?.[0]} /><b>{t.title}</b><span><b>{num(t.qty)}</b> juft</span></Link>
+          ))}
+        </section>
+      )}
+      <p className="ez-worth">Ombordagi hamma tovar narxi: <b>{som(s.stock_value)}</b></p>
     </>
   );
 }
