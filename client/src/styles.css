@@ -869,7 +869,7 @@ a.kpi:hover { border-color: rgba(245, 165, 36, .4); }
 .ez-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .ez-pics div { position: relative; }
 .ez-pics img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 15px; background: #f3f4f6; }
-.ez-pics button { position: absolute; top: 4px; right: 4px; width: 38px; height: 38px; border: 0; border-radius: 12px; display: grid; place-items: center; background: rgba(11, 12, 15, .85); }
+.ez-pics .del { position: absolute; top: 4px; right: 4px; width: 38px; height: 38px; border: 0; border-radius: 12px; display: grid; place-items: center; background: rgba(11, 12, 15, .85); }
 .ez-more { margin: 16px 0; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); padding: 0 16px; }
 .ez-more summary { padding: 18px 0; font-size: 16px; font-weight: 700; color: var(--ink-2); }
 .ez-more .ez-field { margin-bottom: 14px; }
@@ -881,3 +881,7 @@ a.kpi:hover { border-color: rgba(245, 165, 36, .4); }
 .ez-done h1 { font-size: 28px; font-weight: 800; }
 .ez-done p { margin: 0 0 18px; font-size: 18px; color: var(--ink-2); }
 html:has(.task) { scroll-padding: 90px 0 110px; }
+.ez-pics .wait::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 8px; height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) 40%, rgba(11, 12, 15, .5) 40%) 0 / 250% 100%; animation: ez-send 1.1s linear infinite; }
+@keyframes ez-send { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.ez-pics .bad img { opacity: .4; }
+.ez-pics .again { position: absolute; left: 4px; right: 4px; bottom: 4px; min-height: 40px; border: 0; border-radius: 11px; background: var(--accent); color: var(--accent-ink); font-size: 13px; font-weight: 800; }

@@ -42,6 +42,8 @@ android {
         }
     }
     buildTypes {
+        // Sinov yig'masi asl ilovaning yonida turadi, uning ma'lumotiga tegmaydi
+        debug { applicationIdSuffix '.sinov' }
         release {
             if (keyFile.exists()) signingConfig signingConfigs.release
             minifyEnabled true

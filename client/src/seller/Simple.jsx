@@ -311,11 +311,14 @@ export function SimpleForm() {
   const [blocks, setBlocks] = useState(() => [block(0)]);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  const [up, setUp] = useState(false);
+  // Rasmlar darrov ko'rinadi, serverga orqa fonda ketadi: { key, url | file + preview, bad }
+  const [pics, setPics] = useState([]);
+  const jobs = useRef(new Map());
   const [done, setDone] = useState('');
 
   useEffect(() => {
     const d = loaded.data;
+    if (d) setPics(d.images.map((url) => ({ key: url, url })));
     if (d) setP({ ...d, price: String(Math.round(d.price)), cost_price: d.cost_price == null ? '' : String(Math.round(d.cost_price)), category_id: d.category_id || '' });
   }, [loaded.data]);
 
@@ -327,13 +330,19 @@ export function SimpleForm() {
   const count = (b) => SETS[b.set][1].reduce((a, s) => a + (Number(b.qty[s]) || 0), 0);
   const total = blocks.reduce((a, b) => a + count(b), 0);
 
-  const upload = async (e) => {
-    const files = [...e.target.files]; e.target.value = '';
-    if (!files.length) return;
-    setUp(true);
-    try { const urls = await uploadImages(files.slice(0, 8 - p.images.length)); setP((x) => ({ ...x, images: [...x.images, ...urls] })); }
-    catch (e2) { toast(e2.message, 'bad'); }
-    setUp(false);
+  const patch = (key, ch) => setPics((l) => l.map((x) => (x.key === key ? { ...x, ...ch } : x)));
+  /** Bitta rasmni yuboradi; manzilini yoki (aloqa bo'lmasa) null qaytaradi */
+  const send = (x) => {
+    patch(x.key, { bad: false });
+    const job = uploadImages([x.file]).then(([url]) => { patch(x.key, { url }); return url; }, () => { patch(x.key, { bad: true }); return null; });
+    jobs.current.set(x.key, job);
+    return job;
+  };
+  const upload = (e) => {
+    const add = [...e.target.files].slice(0, 8 - pics.length).map((file) => ({ key: newOpId(), file, preview: URL.createObjectURL(file) }));
+    e.target.value = '';
+    setPics((l) => [...l, ...add]);
+    add.forEach(send);
   };
   const fail = (m) => { setErr(m); return false; };
   const check = () => {
@@ -350,10 +359,13 @@ export function SimpleForm() {
     if (!check()) return;
     setBusy(true);
     try {
+      // Hali ketayotgan rasmni kutamiz, yuborilmay qolganini qayta yuboramiz
+      const images = await Promise.all(pics.map((x) => x.url || (x.bad ? send(x) : jobs.current.get(x.key))));
+      if (images.includes(null)) throw new Error('Rasm yuborilmadi. Internetni tekshirib, yana «Saqlash»ni bosing.');
       const variants = id
         ? p.variants.map(({ stock, ...v }) => v)
         : blocks.flatMap((b) => SETS[b.set][1].filter((s) => Number(b.qty[s]) > 0).map((s) => ({ size: s, color: b.color.trim(), sku: '', stock: Number(b.qty[s]) })));
-      await api(id ? '/supplier/products/' + id : '/supplier/products', { method: id ? 'PUT' : 'POST', body: { ...p, price: digits(p.price), cost_price: digits(p.cost_price), variants } });
+      await api(id ? '/supplier/products/' + id : '/supplier/products', { method: id ? 'PUT' : 'POST', body: { ...p, images, price: digits(p.price), cost_price: digits(p.cost_price), variants } });
       if (id) { toast('Saqlandi'); nav('/seller/products/' + id, { replace: true }); return; }
       setDone(`${p.title}: ${num(total)} juft`); window.scrollTo(0, 0);
     } catch (e2) { setErr(e2.message); }
@@ -365,19 +377,23 @@ export function SimpleForm() {
     catch (e) { toast(e.message, 'bad'); }
   };
 
-  if (done) return <Done title="Mahsulot qo'shildi" text={done} again="Yana mahsulot qo'shish" onAgain={() => { setP(NEW); setBlocks([block(0)]); setDone(''); }} />;
+  if (done) return <Done title="Mahsulot qo'shildi" text={done} again="Yana mahsulot qo'shish" onAgain={() => { setP(NEW); setPics([]); setBlocks([block(0)]); setDone(''); }} />;
   return (
     <form onSubmit={save} noValidate>
       <Head title={title} back={id ? '/seller/products/' + id : '/seller'} />
 
       <section className="ez-sec">
         <h2>Rasmi</h2>
-        {p.images.length > 0 && (
-          <div className="ez-pics">{p.images.map((src) => (
-            <div key={src}><img src={asset(src)} alt="" /><button type="button" aria-label="Rasmni olib tashlash" onClick={() => setP((x) => ({ ...x, images: x.images.filter((u) => u !== src) }))}><Icon name="close" size={18} /></button></div>
+        {pics.length > 0 && (
+          <div className="ez-pics">{pics.map((x) => (
+            <div key={x.key} className={x.url ? '' : x.bad ? 'bad' : 'wait'}>
+              <img src={x.preview || asset(x.url)} alt="" />
+              {x.bad && <button type="button" className="again" onClick={() => send(x)}>Qayta yuborish</button>}
+              <button type="button" className="del" aria-label="Rasmni olib tashlash" onClick={() => setPics((l) => l.filter((y) => y.key !== x.key))}><Icon name="close" size={18} /></button>
+            </div>
           ))}</div>
         )}
-        {up ? <p className="ez-none">Rasm yuklanmoqda…</p> : p.images.length < 8 && (
+        {pics.length < 8 && (
           <div className="ez-pair">
             <label className="ez-photo"><input type="file" accept="image/*" capture="environment" className="sr" onChange={upload} /><Icon name="camera" size={30} />Suratga olish</label>
             <label className="ez-photo"><input type="file" accept="image/*" multiple className="sr" onChange={upload} /><Icon name="grid" size={30} />Galereyadan</label>
@@ -416,7 +432,7 @@ export function SimpleForm() {
 
       <div className="ez-bar">
         {err && <div className="err" role="alert">{err}</div>}
-        <button className="btn accent ez-big" disabled={busy || up}>{busy ? 'Saqlanmoqda…' : !id && total ? `Saqlash (${num(total)} juft)` : 'Saqlash'}</button>
+        <button className="btn accent ez-big" disabled={busy}>{busy ? 'Saqlanmoqda…' : !id && total ? `Saqlash (${num(total)} juft)` : 'Saqlash'}</button>
       </div>
     </form>
   );
