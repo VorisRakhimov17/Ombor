@@ -885,3 +885,5 @@ html:has(.task) { scroll-padding: 90px 0 110px; }
 @keyframes ez-send { from { background-position: 100% 0; } to { background-position: 0 0; } }
 .ez-pics .bad img { opacity: .4; }
 .ez-pics .again { position: absolute; left: 4px; right: 4px; bottom: 4px; min-height: 40px; border: 0; border-radius: 11px; background: var(--accent); color: var(--accent-ink); font-size: 13px; font-weight: 800; }
+.ez-two.three button { height: 54px; line-height: 1.15; }
+.ez-two.three small { display: block; font-size: 13px; opacity: .85; }

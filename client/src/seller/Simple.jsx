@@ -292,14 +292,15 @@ function AddSize({ p, colors, onAdded }) {
 
 /* ---------- Yangi mahsulot va tahrirlash ---------- */
 const SETS = [
-  ['Erkaklar', ['39', '40', '41', '42', '43', '44', '45']],
-  ['Ayollar', ['36', '37', '38', '39', '40', '41']],
-  ['Bolalar', ['28', '29', '30', '31', '32', '33', '34', '35']],
+  ['Erkaklar', ['39', '40', '41', '42', '43', '44', '45'], 'erkak'],
+  ['Ayollar', ['36', '37', '38', '39', '40', '41'], 'ayol'],
+  ['Bolalar', ['28', '29', '30', '31', '32', '33', '34', '35'], 'bola'],
 ];
 const digits = (s) => String(s).replace(/\D/g, '');
 const spaced = (s) => digits(s).replace(/\B(?=(\d{3})+$)/g, ' ');
 const NEW = { title: '', price: '', images: [], season: 'all', category_id: '', brand: '', description: '', cost_price: '', old_price: '', status: 'active' };
-const block = (set) => ({ key: newOpId(), color: '', set, qty: {} });
+// qty — har bo'lim uchun alohida: erkaklar 40 va ayollar 40 bir-biriga aralashmaydi
+const block = (set) => ({ key: newOpId(), color: '', set, qty: SETS.map(() => ({})) });
 
 export function SimpleForm() {
   const { id } = useParams();
@@ -327,7 +328,8 @@ export function SimpleForm() {
 
   const set = (k) => (e) => setP((x) => ({ ...x, [k]: e.target.value }));
   const setB = (key, ch) => setBlocks((l) => l.map((b) => (b.key === key ? { ...b, ...ch } : b)));
-  const count = (b) => SETS[b.set][1].reduce((a, s) => a + (Number(b.qty[s]) || 0), 0);
+  const inSet = (b, k) => Object.values(b.qty[k]).reduce((a, n) => a + (Number(n) || 0), 0);
+  const count = (b) => SETS.reduce((a, _, k) => a + inSet(b, k), 0);
   const total = blocks.reduce((a, b) => a + count(b), 0);
 
   const patch = (key, ch) => setPics((l) => l.map((x) => (x.key === key ? { ...x, ...ch } : x)));
@@ -362,9 +364,12 @@ export function SimpleForm() {
       // Hali ketayotgan rasmni kutamiz, yuborilmay qolganini qayta yuboramiz
       const images = await Promise.all(pics.map((x) => x.url || (x.bad ? send(x) : jobs.current.get(x.key))));
       if (images.includes(null)) throw new Error('Rasm yuborilmadi. Internetni tekshirib, yana «Saqlash»ni bosing.');
+      // Bir nechta bo'lim to'ldirilgan bo'lsa, o'lcham yoniga kimniki ekani yoziladi: «40 erkak», «40 ayol»
+      const mixed = SETS.filter((_, k) => blocks.some((b) => inSet(b, k))).length > 1;
       const variants = id
         ? p.variants.map(({ stock, ...v }) => v)
-        : blocks.flatMap((b) => SETS[b.set][1].filter((s) => Number(b.qty[s]) > 0).map((s) => ({ size: s, color: b.color.trim(), sku: '', stock: Number(b.qty[s]) })));
+        : blocks.flatMap((b) => SETS.flatMap(([, sizes, who], k) => sizes.filter((s) => Number(b.qty[k][s]) > 0)
+          .map((s) => ({ size: mixed ? `${s} ${who}` : s, color: b.color.trim(), sku: '', stock: Number(b.qty[k][s]) }))));
       await api(id ? '/supplier/products/' + id : '/supplier/products', { method: id ? 'PUT' : 'POST', body: { ...p, images, price: digits(p.price), cost_price: digits(p.cost_price), variants } });
       if (id) { toast('Saqlandi'); nav('/seller/products/' + id, { replace: true }); return; }
       setDone(`${p.title}: ${num(total)} juft`); window.scrollTo(0, 0);
@@ -411,10 +416,10 @@ export function SimpleForm() {
           <h2>{blocks.length > 1 ? `${i + 1}-rang` : 'Nechta juft bor?'}
             {blocks.length > 1 && <button type="button" onClick={() => setBlocks((l) => l.filter((x) => x.key !== b.key))}>Olib tashlash</button>}</h2>
           <label className="ez-field">Rangi<input value={b.color} onChange={(e) => setB(b.key, { color: e.target.value })} placeholder="Masalan: Qora" /></label>
-          <div className="ez-two three" role="group" aria-label="Kim uchun">{SETS.map(([n], k) => <button type="button" key={n} className={b.set === k ? 'on' : ''} onClick={() => setB(b.key, { set: k })}>{n}</button>)}</div>
+          <div className="ez-two three" role="group" aria-label="Kim uchun">{SETS.map(([n], k) => <button type="button" key={n} className={b.set === k ? 'on' : ''} onClick={() => setB(b.key, { set: k })}>{n}{inSet(b, k) > 0 && <small>{num(inSet(b, k))} juft</small>}</button>)}</div>
           <div className="ez-rows">{SETS[b.set][1].map((s) => (
-            <div key={s} className={'ez-row' + (Number(b.qty[s]) > 0 ? ' on' : '')}><div><b>{s}</b><small>o'lcham</small></div>
-              <Stepper label={s + '-o\'lcham'} value={b.qty[s] ?? 0} onChange={(n) => setB(b.key, { qty: { ...b.qty, [s]: n } })} /></div>
+            <div key={s} className={'ez-row' + (Number(b.qty[b.set][s]) > 0 ? ' on' : '')}><div><b>{s}</b><small>o'lcham</small></div>
+              <Stepper label={s + '-o\'lcham'} value={b.qty[b.set][s] ?? 0} onChange={(n) => setB(b.key, { qty: b.qty.map((q, k) => (k === b.set ? { ...q, [s]: n } : q)) })} /></div>
           ))}</div>
         </section>
       ))}
