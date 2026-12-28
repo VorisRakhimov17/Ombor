@@ -1,0 +1,73 @@
+# Ilovani GitHub'ning Mac'ida yig'ib, TestFlight'ga yuboradi. Faqat qo'lda ishga tushiriladi: Actions → TestFlight → Run workflow.
+# Kerakli kalitlar (Settings → Secrets and variables → Actions):
+#   APPLE_TEAM_ID — Apple Developer → Membership details → Team ID
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 — App Store Connect → Users and Access → Integrations → Team Keys.
+#     Roli Admin bo'lsin (sertifikatni Apple o'zida yaratib imzolaydi). ASC_KEY_P8 — .p8 faylning butun matni.
+name: TestFlight
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: testflight, cancel-in-progress: false }
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Kalitlar borligini tekshirish
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          ok=1
+          for k in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            [ -n "${!k}" ] || { echo "::error::GitHub Secrets'da $k yo'q"; ok=0; }
+          done
+          [ "$ok" = 1 ]
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build:app -w client
+      - run: npx cap sync ios
+        working-directory: client
+      # Imzosiz yig'amiz, imzo keyingi qadamda qo'yiladi: shunda ro'yxatdan o'tgan iPhone va sertifikat fayli kerak emas.
+      # Versiya client/package.json dan, build raqami har safar yangi: 1.2.1 → 10201.<yurgizish>.<urinish>
+      - name: Yig'ish (archive)
+        working-directory: client/ios/App
+        run: |
+          set -o pipefail
+          V=$(node -p "require('../../package.json').version")
+          B=$(node -p "const [a,b,c]='$V'.split('.').map(Number); a*10000+b*100+c").$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT
+          echo "Versiya $V, build $B"; xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" MARKETING_VERSION="$V" CURRENT_PROJECT_VERSION="$B" \
+            CODE_SIGNING_ALLOWED=NO archive > "$RUNNER_TEMP/build.log" 2>&1 \
+            || { tail -80 "$RUNNER_TEMP/build.log"; exit 1; }
+      - name: Imzolash va TestFlight'ga yuborish
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          KEY="$RUNNER_TEMP/AuthKey.p8"; trap 'rm -f "$KEY"' EXIT
+          (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$KEY")
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>testFlightInternalTestingOnly</key><true/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
