@@ -769,7 +769,7 @@ a.kpi:hover { border-color: rgba(245, 165, 36, .4); }
 }
 .chip { flex: none; }
 /* iPhone ilovasi: klaviatura ochilganda pastdagi narsalar uning ustiga ko'tariladi (--kb: native.js) */
-.kb-open { --sab: 0px; scroll-padding-bottom: calc(var(--kb) + 90px); }
+html.kb-open:root { --sab: 0px; scroll-padding-bottom: calc(var(--kb) + 100px); }
 .kb-open .ez-bar { bottom: var(--kb); }
 .kb-open .toasts { bottom: calc(var(--kb) + 100px); }
 .kb-open .modal-bg { bottom: var(--kb); }
