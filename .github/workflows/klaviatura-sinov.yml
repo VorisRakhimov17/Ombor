@@ -59,19 +59,20 @@ jobs:
           - inputText: Sinov
           - waitForAnimationToEnd
           - takeScreenshot: 2-nomi
+          - tapOn: 'Rasmi'
+          - waitForAnimationToEnd
+          - takeScreenshot: 3-tashqariga-bosildi
           - tapOn: '100 000'
           - inputText: '100000'
           - waitForAnimationToEnd
-          - takeScreenshot: 3-narxi-raqamli
-          - tapOn: { text: 'Yangi mahsulot', optional: true }
+          - takeScreenshot: 4-narxi-raqamli
+          - tapOn: 'Yangi mahsulot'
           - waitForAnimationToEnd
-          - takeScreenshot: 4-tashqariga-bosildi
-          - scrollUntilVisible: { element: 'Masalan: Qora', centerElement: true }
           - tapOn: 'Masalan: Qora'
           - inputText: Qora
           - waitForAnimationToEnd
           - takeScreenshot: 5-rangi
-          - tapOn: { text: 'Saqlash', optional: true }
+          - tapOn: 'Saqlash'
           - waitForAnimationToEnd
           - takeScreenshot: 6-saqlash
           F
