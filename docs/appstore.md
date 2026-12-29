@@ -4,12 +4,12 @@ O'zbek tili App Store sahifasi tillari ro'yxatida yo'q, shuning uchun matn ingli
 Demo login paroli bu yerga yozilmaydi: faqat App Store Connect → App Review Information ga.
 
 ## English (U.S.)
-- **Name:** Levyonok Ombor
+- **Name:** Levyonok
 - **Subtitle:** Shoe store inventory
 - **Keywords:** inventory,stock,warehouse,shoes,footwear,store,sales,sizes,retail,ombor,sklad
 - **Description:**
 
-Levyonok Ombor keeps the inventory of a shoe store in order, right from your iPhone.
+Levyonok keeps the inventory of a shoe store in order, right from your iPhone.
 
 - Record a sale or a new delivery in a few taps, by size and color
 - See how many pairs of every size are left
@@ -21,12 +21,12 @@ Levyonok Ombor keeps the inventory of a shoe store in order, right from your iPh
 The app is for staff of stores that use the Levyonok system. An account is issued by the administrator; there is no sign-up in the app. The interface is in Uzbek. An internet connection is required.
 
 ## Русский
-- **Название:** Levyonok Ombor
+- **Название:** Levyonok
 - **Подзаголовок:** Склад магазина обуви
 - **Ключевые слова:** склад,учет,остатки,обувь,магазин,продажи,товар,размеры,приход,ombor
 - **Описание:**
 
-Levyonok Ombor помогает вести склад обувного магазина прямо с iPhone.
+Levyonok помогает вести склад обувного магазина прямо с iPhone.
 
 - Продажа и приход товара в несколько касаний, по размерам и цветам
 - Остаток каждой пары по размерам
