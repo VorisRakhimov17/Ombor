@@ -17,6 +17,17 @@ export const hideSplash = () => { if (isNative) SplashScreen.hide().catch(() => 
 if (isNative) {
   document.documentElement.classList.add('native', platform);
   SystemBars.setStyle({ style: SystemBarsStyle.Dark }).catch(() => {});
+  // iPhone klaviaturasida (raqamlida ayniqsa) yopish tugmasi yo'q: katakdan tashqariga bosilsa — yopiladi
+  if (platform === 'ios') {
+    let y = 0;
+    document.addEventListener('touchstart', (e) => { y = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      const a = document.activeElement;
+      if (!a?.matches?.('input, textarea') || Math.abs(e.changedTouches[0].clientY - y) > 10) return;
+      if (e.target.closest?.('input, textarea, select, label')) return;
+      setTimeout(() => { if (document.activeElement === a) a.blur(); }, 150); // avval bosilgan tugma ishlab olsin
+    }, { passive: true });
+  }
   // Ilova fonda turib qaytganda ma'lumotlar yangilansin (lib.jsx: useApi live)
   App.addListener('resume', () => window.dispatchEvent(new Event('app-resume')));
   // Android «orqaga»: avval ochiq oyna, keyin oldingi sahifa, bosh sahifada — ilovadan chiqish
