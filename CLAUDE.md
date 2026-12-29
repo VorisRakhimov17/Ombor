@@ -3,7 +3,8 @@
 Foydalanuvchi bilan **o'zbekcha (lotin), sodda so'zlar bilan** gaplash. Mayda narsalarni so'ramay o'zing hal qil;
 haqiqiy ombor ma'lumotini o'zgartirish/o'chirish, pul, parol va kirish huquqlarida albatta so'ra.
 
-- Poyabzal do'koni uchun yopiq ombor tizimi: faqat login bilan, har bir loginning ombori alohida.
+- Poyabzal do'koni uchun ombor tizimi: faqat login bilan, har bir loginning ombori alohida.
+- Ro'yxatdan o'tish (`/royxat`) faqat serverda `REGISTRATION_OPEN=true` bo'lsa ochiq. Yopiq bo'lsa hisobni `server/src/add-user.js` ochadi.
 - npm workspaces: `server/` (Node, Express, PostgreSQL), `client/` (React, Vite). Sayt va mobil ilova bitta `client/src` dan yig'iladi.
 - Telefon ekranlari: `client/src/seller/Simple.jsx` (sodda ko'rinish). Kompyuter kabineti: qolgan `seller/*`.
 - Server: https://levyonok.uz. Ilova shu manzilga ulanadi (`client/.env.app`).

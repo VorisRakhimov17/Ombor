@@ -1,12 +1,12 @@
 import { Router } from 'express';
 import multer from 'multer';
 import { randomUUID } from 'node:crypto';
-import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { q, tx } from '../db.js';
 import { requireSupplier } from '../auth.js';
 import { restock } from './orders.js';
 import { h, bad, int, str, money, SEASONS } from '../util.js';
+import { limiter } from '../limit.js';
 
 const r = Router();
 r.use(requireSupplier);
@@ -15,12 +15,16 @@ r.use(requireSupplier);
 const upload = multer({
   storage: multer.diskStorage({
     destination: fileURLToPath(new URL('../../uploads/', import.meta.url)),
-    filename: (_req, file, cb) => cb(null, randomUUID() + (extname(file.originalname).toLowerCase() || '.jpg')),
+    // Kengaytma fayl nomidan emas, turidan olinadi: .html kabi fayl rasm nomi bilan saytga tushmasin
+    filename: (_req, file, cb) => cb(null, `${randomUUID()}.${{ 'image/png': 'png', 'image/webp': 'webp' }[file.mimetype] || 'jpg'}`),
   }),
   limits: { fileSize: 5 * 1024 * 1024, files: 8 },
   fileFilter: (_req, file, cb) => cb(null, /^image\/(jpeg|png|webp)$/.test(file.mimetype)),
 });
-r.post('/upload', upload.array('images', 8), (req, res) => {
+// Ro'yxatdan o'tish ochiq bo'lganda bitta hisob server diskini to'ldirib qo'ymasin
+const photos = limiter(500, 24 * 3600 * 1000, 'Bugun juda ko\'p rasm yuklandi. Ertaga davom eting.');
+r.post('/upload', (req, _res, next) => { photos.check(req.user.store_id); next(); }, upload.array('images', 8), (req, res) => {
+  photos.hit(req.user.store_id, (req.files || []).length);
   res.json({ urls: (req.files || []).map((f) => '/uploads/' + f.filename) });
 });
 

@@ -11,14 +11,14 @@ const UZ = [
   ['Nima uchun kerak', 'Faqat ombor hisobini yuritish va tizimga xavfsiz kirish uchun. Reklama, kuzatuv yoki tahlil xizmatlari yo\'q. Ma\'lumot sotilmaydi va reklama uchun hech kimga berilmaydi.'],
   ['Kamera va galereya', 'Faqat siz mahsulot rasmini qo\'shganda ishlatiladi. Tanlangan rasm serverga yuklanadi, boshqa rasmlarga tegilmaydi.'],
   ['Qayerda saqlanadi', 'Ma\'lumotlar levyonok.uz serverida saqlanadi, aloqa HTTPS orqali himoyalangan. Har bir hisob faqat o\'z omborini ko\'radi. Server xizmatini hosting kompaniyasi ko\'rsatadi.'],
-  ['O\'chirish', 'Hisobni administrator ochadi. Hisobingiz va unga tegishli ma\'lumotni ko\'rish, tuzatish yoki o\'chirish uchun quyidagi manzilga yozing. Ma\'lumotlar hisob ishlab turgan vaqt davomida saqlanadi.'],
+  ['O\'chirish', 'Hisobni ilovaning o\'zida o\'chirish mumkin: Sozlamalar → Hisobni o\'chirish. Ombor, mahsulotlar, rasmlar va tarix ham birga o\'chadi. Savol bo\'lsa, quyidagi manzilga yozing. Ma\'lumotlar hisob ishlab turgan vaqt davomida saqlanadi.'],
 ];
 const EN = [
   ['What we store', 'Account: name, login or phone number, and password (stored only as a secure hash). Inventory: store name, phone and address, products, product photos, prices, incoming stock, sales and stock levels. Technical server logs (IP address, time) may also be kept.'],
   ['Why we use it', 'Only to run your inventory records and to sign you in securely. There are no advertising, tracking or analytics services. Data is not sold or shared for advertising.'],
   ['Camera and photos', 'Used only when you add a product photo. The photo you choose is uploaded to our server; your other photos are not accessed.'],
   ['Where it is kept', 'Data is kept on the levyonok.uz server and is protected in transit with HTTPS. Each account sees only its own inventory. The server is operated on a hosting provider\'s infrastructure.'],
-  ['Deletion', 'Accounts are created by an administrator. To view, correct or delete your account and its data, write to the address below. Data is kept while the account is active.'],
+  ['Deletion', 'You can delete your account in the app: Sozlamalar (Settings) → Hisobni o\'chirish (Delete account). The store, products, photos and history are deleted with it. For questions, write to the address below. Data is kept while the account is active.'],
 ];
 
 function Part({ lang, title, list, contact, updated }) {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { API_BASE, useAuth } from './lib.jsx';
+import { API_BASE, api, useAuth } from './lib.jsx';
 import { isNative } from './native.js';
 import { Icon, LevyonokMark, Spinner } from './ui.jsx';
 import WarehouseArt from './WarehouseArt.jsx';
@@ -54,14 +54,22 @@ const TICKETS = [
   ['box', 'QOLDIQ', 'Kam qolgan o\'lchamlar oldindan ko\'rinadi', 'C-12'],
 ];
 
-// Tizimga kirish: Levyonok hozircha yopiq ombor tizimi, ro'yxatdan o'tish yo'q
-export default function Login() {
+// Ro'yxatdan o'tish ochiqmi — server hal qiladi (REGISTRATION_OPEN)
+function useRegistration() {
+  const [open, setOpen] = useState(null); // null — hali noma'lum
+  useEffect(() => { api('/auth/config').then((c) => setOpen(!!c.registration)).catch(() => setOpen(false)); }, []);
+  return open;
+}
+
+// Tizimga kirish va (server ruxsat bersa) ro'yxatdan o'tish: yangi hisobga alohida bo'sh ombor ochiladi
+export default function Login({ register = false }) {
   const [params] = useSearchParams();
   const auth = useAuth();
   const nav = useNavigate();
   const now = useClock();
   const ping = usePing();
-  const [f, setF] = useState({ phone: '', password: '' });
+  const open = useRegistration();
+  const [f, setF] = useState({ phone: '', password: '', storeName: '' });
   const [show, setShow] = useState(false);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -70,12 +78,15 @@ export default function Login() {
 
   if (!auth.ready) return <Spinner />;
   if (auth.user?.role === 'supplier') return <Navigate to={target} replace />;
+  if (register && open === false) return <Navigate to="/login" replace />;
 
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true); setErr('');
     try {
-      const user = await auth.login(f.phone, f.password);
+      const user = register
+        ? await auth.register({ login: f.phone.trim(), password: f.password, storeName: f.storeName })
+        : await auth.login(f.phone, f.password);
       if (user.role !== 'supplier') { auth.logout(); throw new Error('Bu hisobga ombor tizimiga kirish ruxsati yo\'q'); }
       nav(target, { replace: true });
     } catch (e2) { setErr(e2.message); }
@@ -93,22 +104,32 @@ export default function Login() {
         </header>
 
         <form className="lg-form" onSubmit={submit}>
-          <span className="lg-step">01 — Kirish</span>
-          <h1>Xush kelibsiz</h1>
-          <p className="lg-sub">Omborga kirish uchun login (yoki telefon raqam) va parolingizni kiriting.</p>
+          <span className="lg-step">{register ? '01 — Yangi hisob' : '01 — Kirish'}</span>
+          <h1>{register ? 'Ro\'yxatdan o\'tish' : 'Xush kelibsiz'}</h1>
+          <p className="lg-sub">{register ? 'Sizga alohida bo\'sh ombor ochiladi. Uni faqat siz ko\'rasiz.' : 'Omborga kirish uchun login (yoki telefon raqam) va parolingizni kiriting.'}</p>
+
+          {register && (
+            <label className="lg-field">
+              <span>Do'kon nomi</span>
+              <div className="lg-input">
+                <Icon name="box" size={17} />
+                <input required maxLength={80} value={f.storeName} onChange={ch('storeName')} placeholder="Masalan: Baraka poyabzal" autoComplete="organization" autoFocus={!isNative} />
+              </div>
+            </label>
+          )}
 
           <label className="lg-field">
-            <span>Login yoki telefon</span>
+            <span>{register ? 'Login (o\'zingiz o\'ylab toping)' : 'Login yoki telefon'}</span>
             <div className="lg-input">
               <Icon name="user" size={17} />
-              <input required value={f.phone} onChange={ch('phone')} placeholder="Masalan: Xurshid" autoComplete="username" autoCapitalize="none" spellCheck={false} autoFocus={!isNative} />
+              <input required value={f.phone} onChange={ch('phone')} placeholder="Masalan: jasur" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoFocus={!isNative && !register} />
             </div>
           </label>
           <label className="lg-field">
             <span>Parol</span>
             <div className="lg-input">
               <Icon name="key" size={17} />
-              <input required type={show ? 'text' : 'password'} value={f.password} onChange={ch('password')} autoComplete="current-password" />
+              <input required type={show ? 'text' : 'password'} value={f.password} onChange={ch('password')} autoComplete={register ? 'new-password' : 'current-password'} minLength={register ? 8 : undefined} placeholder={register ? 'Kamida 8 belgi' : undefined} />
               <button type="button" className="lg-eye" onClick={() => setShow((s) => !s)} aria-label={show ? 'Parolni yashirish' : 'Parolni ko\'rsatish'}>
                 <Icon name={show ? 'eyeoff' : 'eye'} size={17} />
               </button>
@@ -116,10 +137,14 @@ export default function Login() {
           </label>
           {err && <div className="lg-err" role="alert"><Icon name="alert" size={16} />{err}</div>}
           <button className="lg-btn" disabled={busy}>
-            <span>{busy ? 'Tekshirilmoqda…' : 'Omborga kirish'}</span>
+            <span>{busy ? 'Tekshirilmoqda…' : register ? 'Hisob ochish' : 'Omborga kirish'}</span>
             <i><Icon name="arrow" size={18} /></i>
           </button>
-          <p className="lg-help"><Icon name="shield" size={14} />Hisob va parolni faqat administrator beradi.</p>
+          {register
+            ? <p className="lg-help">Hisobingiz bormi? <Link to="/login" className="lg-link">Kirish</Link></p>
+            : open
+              ? <p className="lg-help">Hisobingiz yo'qmi? <Link to="/royxat" className="lg-link">Ro'yxatdan o'tish</Link></p>
+              : <p className="lg-help"><Icon name="shield" size={14} />Hisob va parolni faqat administrator beradi.</p>}
           <p className="lg-help"><Link to="/maxfiylik" className="pv-link">Maxfiylik siyosati</Link></p>
         </form>
 

@@ -146,6 +146,7 @@ export function AuthProvider({ children }) {
       ls.set(TOKEN_KEY, r.token); ls.set('ombor_user', r.user); setUser(r.user);
       return r.user;
     },
+    async remove(password) { await api('/auth/me', { method: 'DELETE', body: { password } }); ls.set(TOKEN_KEY, null); ls.set('ombor_user', null); setUser(null); },
     logout() { ls.set(TOKEN_KEY, null); ls.set('ombor_user', null); setUser(null); },
   }), [user, ready]);
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;

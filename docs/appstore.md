@@ -59,3 +59,10 @@ Accounts are created by the administrator. The app has no registration, purchase
 The interface is in Uzbek. Main actions: "Sotuv" = record a sale, "Kirim" = record a delivery, "Ombor" = inventory list, "Mahsulot qo'shish" = add a product (uses the camera or photo library), "Tarix" = history, "Saqlash" = save.
 
 To test the camera: Ombor → Mahsulot qo'shish → Suratga olish.
+
+## 1.3.0 dan boshlab (ro'yxatdan o'tish bilan) almashtiriladigan joylar
+Apple'ga yuborishdan OLDIN serverda `REGISTRATION_OPEN=true` bo'lsin: tekshiruvchi ro'yxatdan o'tishni ko'rishi shart.
+
+- **Description, oxirgi qism:** Create an account in the app and start with your own empty inventory. Each account sees only its own store. The interface is in Uzbek. An internet connection is required.
+- **Описание, oxirgi qism:** Создайте учетную запись прямо в приложении и начните со своего пустого склада. Каждая учетная запись видит только свой магазин. Интерфейс на узбекском языке. Нужен интернет.
+- **Review Notes, 2-xatboshi:** New accounts can be created in the app: "Ro'yxatdan o'tish" on the sign-in screen. Accounts can be deleted in the app: Settings (gear icon) → "Hisobni o'chirish". There are no purchases, ads or tracking.

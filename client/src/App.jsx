@@ -50,7 +50,8 @@ export default function App() {
     <>
       <ScrollTop />
       <Routes>
-        <Route path="login" element={<Login />} />
+        <Route path="login" element={<Login key="login" />} />
+        <Route path="royxat" element={<Login key="royxat" register />} />
         <Route path="maxfiylik" element={<Privacy />} />
         <Route path="seller" element={<RequireSupplier />}>
           <Route element={<SellerLayout />}>

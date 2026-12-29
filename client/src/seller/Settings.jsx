@@ -1,9 +1,36 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, useApi, useAuth, useToast } from '../lib.jsx';
 import { isNative, isStandalone } from '../native.js';
-import { Icon, LoadError, Spinner } from '../ui.jsx';
+import { Icon, LoadError, Modal, Spinner } from '../ui.jsx';
 import pkg from '../../package.json';
+
+// Hisobni butunlay o'chirish: parol so'raladi, ortga yo'l yo'q (App Store talabi, 5.1.1)
+function RemoveAccount({ store, onClose }) {
+  const { remove } = useAuth();
+  const nav = useNavigate();
+  const toast = useToast();
+  const [password, setPassword] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async (e) => {
+    e.preventDefault(); setBusy(true); setErr('');
+    try { await remove(password); toast('Hisob o\'chirildi'); nav('/login', { replace: true }); } catch (e2) { setErr(e2.message); setBusy(false); }
+  };
+  return (
+    <Modal title="Hisobni o'chirish" onClose={onClose} width={440}>
+      <form onSubmit={submit} style={{ display: 'grid', gap: 14 }}>
+        <p><b>«{store}»</b> ombori butunlay o'chadi: barcha mahsulotlar, rasmlar, qoldiq, kirim va sotuv tarixi. Keyin qaytarib bo'lmaydi.</p>
+        <label className="field">Tasdiqlash uchun parolingizni yozing<input required type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+        {err && <div className="err" role="alert">{err}</div>}
+        <div className="grid2">
+          <button type="button" className="btn ghost" onClick={onClose}>Bekor qilish</button>
+          <button className="btn danger" disabled={busy || !password}>{busy ? 'O\'chirilmoqda…' : 'Butunlay o\'chirish'}</button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
 
 export default function Settings() {
   const { data, error, reload } = useApi('/supplier/store');
@@ -12,6 +39,8 @@ export default function Settings() {
   const toast = useToast();
   const [f, setF] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const closeRemove = useCallback(() => setRemoving(false), []);
   useEffect(() => { if (data) setF(data); }, [data]);
   if (!f) return error ? <LoadError text={error} onRetry={reload} /> : <Spinner />;
   const ch = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
@@ -58,6 +87,8 @@ export default function Settings() {
       <div className="grow"><b>{user.name}</b><div className="muted" style={{ fontSize: 13 }}>{isNative ? 'Ilova' : 'Sayt'} versiyasi {pkg.version} · <Link to="/maxfiylik" className="pv-link">Maxfiylik siyosati</Link></div></div>
       <button className="btn danger" onClick={() => { logout(); nav('/login', { replace: true }); }}><Icon name="logout" size={18} />Chiqish</button>
     </div>
+    <button type="button" className="acc-del" onClick={() => setRemoving(true)}>Hisobni o'chirish</button>
+    {removing && <RemoveAccount store={data?.name || user.store?.name} onClose={closeRemove} />}
     </div>
   );
 }

@@ -588,6 +588,7 @@ a.kpi:hover { border-color: rgba(245, 165, 36, .4); }
 .lg-btn:hover { background: var(--accent-3); }
 .lg-btn:hover i { background: rgba(0, 0, 0, .2); }
 .lg-btn:disabled { opacity: .7; cursor: progress; }
+.lg-link { color: var(--accent-3); font-size: 15px; font-weight: 800; padding: 10px 0; }
 .lg-help { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--mute); font-size: 13px; }
 .lg-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font: 600 12px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; color: #6d6a61; }
 .lg-dot { width: 8px; height: 8px; border-radius: 50%; background: #55524a; }
@@ -933,3 +934,4 @@ html:has(.task) { scroll-padding: 90px 0 110px; }
 .pv h3 { font-size: 15px; margin: 0 0 4px; }
 .pv p { margin: 0; line-height: 1.55; }
 .pv a, .pv-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.acc-del { justify-self: center; border: 0; background: none; color: var(--mute); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; padding: 12px; min-height: 44px; }
