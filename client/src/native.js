@@ -1,6 +1,7 @@
 // Mobil ilova (Capacitor) uchun yordamchilar. Brauzerda hammasi jimgina o'tkazib yuboriladi.
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { App } from '@capacitor/app';
+import { Keyboard } from '@capacitor/keyboard';
 import { Haptics, NotificationType } from '@capacitor/haptics';
 import { SplashScreen } from '@capacitor/splash-screen';
 
@@ -14,20 +15,35 @@ export const buzz = (ok = true) => {
 
 export const hideSplash = () => { if (isNative) SplashScreen.hide().catch(() => {}); };
 
+// iPhone klaviaturasi sahifa ustiga chiqadi, sahifa o'zi kichraymaydi: balandligini --kb ga yozamiz,
+// styles.css «Saqlash» tugmasi va oynalarni shuncha ko'taradi. Yozilayotgan katak ham ko'rinib turadi.
+function iosKeyboard() {
+  const root = document.documentElement;
+  let kb = 0, y = 0;
+  const field = () => (document.activeElement?.matches?.('input, textarea') ? document.activeElement : null);
+  const reveal = () => requestAnimationFrame(() => {
+    const el = field();
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 130 || r.bottom > innerHeight - kb - 110) el.scrollIntoView({ block: 'center' });
+  });
+  const set = (h) => { kb = h; root.style.setProperty('--kb', h + 'px'); root.classList.toggle('kb-open', h > 0); if (h) reveal(); };
+  Keyboard.addListener('keyboardWillShow', (i) => set(i.keyboardHeight));
+  Keyboard.addListener('keyboardWillHide', () => set(0));
+  document.addEventListener('focusin', () => { if (kb) reveal(); });
+  // Klaviaturada yopish tugmasi yo'q: katakdan tashqariga bosilsa — yopiladi
+  document.addEventListener('touchstart', (e) => { y = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    const a = field();
+    if (!a || Math.abs(e.changedTouches[0].clientY - y) > 10 || e.target.closest?.('input, textarea, select, label')) return;
+    setTimeout(() => { if (document.activeElement === a) a.blur(); }, 150); // avval bosilgan tugma ishlab olsin
+  }, { passive: true });
+}
+
 if (isNative) {
   document.documentElement.classList.add('native', platform);
   SystemBars.setStyle({ style: SystemBarsStyle.Dark }).catch(() => {});
-  // iPhone klaviaturasida (raqamlida ayniqsa) yopish tugmasi yo'q: katakdan tashqariga bosilsa — yopiladi
-  if (platform === 'ios') {
-    let y = 0;
-    document.addEventListener('touchstart', (e) => { y = e.touches[0].clientY; }, { passive: true });
-    document.addEventListener('touchend', (e) => {
-      const a = document.activeElement;
-      if (!a?.matches?.('input, textarea') || Math.abs(e.changedTouches[0].clientY - y) > 10) return;
-      if (e.target.closest?.('input, textarea, select, label')) return;
-      setTimeout(() => { if (document.activeElement === a) a.blur(); }, 150); // avval bosilgan tugma ishlab olsin
-    }, { passive: true });
-  }
+  if (platform === 'ios') iosKeyboard();
   // Ilova fonda turib qaytganda ma'lumotlar yangilansin (lib.jsx: useApi live)
   App.addListener('resume', () => window.dispatchEvent(new Event('app-resume')));
   // Android «orqaga»: avval ochiq oyna, keyin oldingi sahifa, bosh sahifada — ilovadan chiqish

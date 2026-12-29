@@ -768,6 +768,14 @@ a.kpi:hover { border-color: rgba(245, 165, 36, .4); }
   .lg-panel { min-height: 100dvh; padding: calc(24px + var(--sat)) 20px calc(24px + var(--sab)); }
 }
 .chip { flex: none; }
+/* iPhone ilovasi: klaviatura ochilganda pastdagi narsalar uning ustiga ko'tariladi (--kb: native.js) */
+.kb-open { --sab: 0px; scroll-padding-bottom: calc(var(--kb) + 90px); }
+.kb-open .ez-bar { bottom: var(--kb); }
+.kb-open .toasts { bottom: calc(var(--kb) + 100px); }
+.kb-open .modal-bg { bottom: var(--kb); }
+.kb-open .modal-bg .modal { max-height: calc(100dvh - var(--kb) - var(--sat) - 24px); }
+.kb-open .sp-main, .kb-open .task .sp-main { padding-bottom: calc(var(--kb) + 110px); }
+.kb-open .lg-panel { padding-bottom: calc(var(--kb) + 24px); }
 /* Klaviatura ochiq paytda pastki menyu joyni egallamasin */
 @media (max-width: 900px) and (max-height: 560px) {
   .sp:has(:is(input, textarea):focus) .mb-tabs { display: none; }
