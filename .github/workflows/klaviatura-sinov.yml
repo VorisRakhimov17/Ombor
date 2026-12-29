@@ -1,0 +1,76 @@
+# Vaqtinchalik: klaviatura ochilganda ekran qanday ko'rinishini simulyatorda solishtirish (main'ga qo'shilmaydi)
+name: Klaviatura sinovi
+on:
+  push:
+    branches: [claude/klaviatura-sinov]
+permissions: { contents: read }
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{ v: eski, ref: main }, { v: yangi, ref: claude/klaviatura-sinov }]
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ matrix.ref }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - name: Soxta kirish, haqiqiy serverga ulanmaydi
+        run: |
+          echo 'VITE_API_BASE=http://127.0.0.1:9' > client/.env.app
+          npm run build:app -w client
+          node -e "
+          const fs=require('fs'),f='client/dist-app/index.html';
+          const s='<script>localStorage.setItem(\"ombor_token\",JSON.stringify(\"x\"));localStorage.setItem(\"ombor_user\",JSON.stringify({id:1,role:\"supplier\",name:\"Sinov\",store:{id:1,name:\"Sinov\"}}));if(location.pathname===\"/\")history.replaceState(null,\"\",\"/seller/products/new\")</script>';
+          fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace('<head>','<head>'+s));"
+      - run: npx cap sync ios
+        working-directory: client
+      - name: Yig'ish
+        working-directory: client/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { tail -80 build.log; exit 1; }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Sinash
+        run: |
+          curl -fsSL -o m.zip https://github.com/mobile-dev-inc/maestro/releases/latest/download/maestro.zip && unzip -q m.zip
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          xcrun simctl list devices available | grep iPhone
+          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name|test("iPhone 17 Pro$|iPhone 16 Pro$"))][-1].udid')
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID"
+          xcrun simctl install "$UDID" client/ios/App/build/Build/Products/Release-iphonesimulator/App.app
+          mkdir -p out && cd out
+          cat > f.yaml <<'F'
+          appId: uz.levyonok.ombor
+          ---
+          - launchApp
+          - waitForAnimationToEnd
+          - extendedWaitUntil: { visible: 'Suratga olish', timeout: 60000 }
+          - takeScreenshot: 1-ochildi
+          - tapOn: 'Masalan: Qishki etik'
+          - inputText: Sinov
+          - waitForAnimationToEnd
+          - takeScreenshot: 2-nomi
+          - tapOn: '100 000'
+          - inputText: '100000'
+          - waitForAnimationToEnd
+          - takeScreenshot: 3-narxi-raqamli
+          - scroll
+          - waitForAnimationToEnd
+          - takeScreenshot: 4-aylantirildi
+          - tapOn: 'Nechta juft bor?'
+          - waitForAnimationToEnd
+          - takeScreenshot: 5-tashqariga-bosildi
+          - tapOn: 'Masalan: Qora'
+          - inputText: Qora
+          - waitForAnimationToEnd
+          - takeScreenshot: 6-rangi
+          F
+          ../maestro/bin/maestro --device "$UDID" test f.yaml || { xcrun simctl io "$UDID" screenshot xato.png; ../maestro/bin/maestro --device "$UDID" hierarchy | head -300; exit 1; }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'klaviatura-${{ matrix.v }}', path: out }
