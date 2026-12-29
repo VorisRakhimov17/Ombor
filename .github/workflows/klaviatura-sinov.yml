@@ -9,12 +9,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{ v: eski, ref: main }, { v: yangi, ref: claude/klaviatura-sinov }]
-    runs-on: macos-26
+        os: [macos-15-intel, macos-latest, macos-26]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-        with: { ref: '${{ matrix.ref }}' }
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm }
       - run: npm ci --no-audit --no-fund
@@ -28,6 +27,10 @@ jobs:
           fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace('<head>','<head>'+s));"
       - run: npx cap sync ios
         working-directory: client
+      - name: Xcode 26
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app | grep -vi beta | sort -V | tail -1)
+          [ -z "$X" ] || sudo xcode-select -s "$X"
       - name: Yig'ish
         working-directory: client/ios/App
         run: |
@@ -79,4 +82,4 @@ jobs:
           cd out; find ~/.maestro . -name '[1-6]-*.png' -exec cp -n {} . \; 2>/dev/null; for f in *.png; do sips -Z 900 -s format jpeg -s formatOptions 45 "$f" --out "${f%.png}.jpg" >/dev/null; echo "RASM-BOSH $f"; base64 -b 180 -i "${f%.png}.jpg" | sed 's/^/B64:/'; echo "RASM-OXIR"; done
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: 'klaviatura-${{ matrix.v }}', path: out }
+        with: { name: 'klaviatura-${{ matrix.os }}', path: out }
