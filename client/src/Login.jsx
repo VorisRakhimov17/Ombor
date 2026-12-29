@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { API_BASE, useAuth } from './lib.jsx';
 import { isNative } from './native.js';
 import { Icon, LevyonokMark, Spinner } from './ui.jsx';
@@ -120,6 +120,7 @@ export default function Login() {
             <i><Icon name="arrow" size={18} /></i>
           </button>
           <p className="lg-help"><Icon name="shield" size={14} />Hisob va parolni faqat administrator beradi.</p>
+          <p className="lg-help"><Link to="/maxfiylik" className="pv-link">Maxfiylik siyosati</Link></p>
         </form>
 
         <footer className="lg-meta">

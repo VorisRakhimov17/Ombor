@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api, useApi, useAuth, useToast } from '../lib.jsx';
 import { isNative, isStandalone } from '../native.js';
 import { Icon, LoadError, Spinner } from '../ui.jsx';
@@ -55,7 +55,7 @@ export default function Settings() {
     )}
 
     <div className="card row acc-row">
-      <div className="grow"><b>{user.name}</b><div className="muted" style={{ fontSize: 13 }}>{isNative ? 'Ilova' : 'Sayt'} versiyasi {pkg.version}</div></div>
+      <div className="grow"><b>{user.name}</b><div className="muted" style={{ fontSize: 13 }}>{isNative ? 'Ilova' : 'Sayt'} versiyasi {pkg.version} · <Link to="/maxfiylik" className="pv-link">Maxfiylik siyosati</Link></div></div>
       <button className="btn danger" onClick={() => { logout(); nav('/login', { replace: true }); }}><Icon name="logout" size={18} />Chiqish</button>
     </div>
     </div>

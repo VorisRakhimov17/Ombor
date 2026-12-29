@@ -916,3 +916,12 @@ html:has(.task) { scroll-padding: 90px 0 110px; }
 .ez-worth { margin: 16px 4px 0; font-size: 15px; color: var(--ink-2); }
 .ez-worth b { color: var(--ink); white-space: nowrap; }
 .btn.ez-add { margin-bottom: 14px; }
+
+/* ---------- Maxfiylik siyosati ---------- */
+.pv-page { max-width: 720px; margin: 0 auto; padding: 0 14px calc(24px + env(safe-area-inset-bottom)); display: grid; gap: 14px; }
+.pv-page .ez-head { margin-bottom: 0; }
+.pv { display: grid; gap: 14px; }
+.pv h2 { font-size: 20px; }
+.pv h3 { font-size: 15px; margin: 0 0 4px; }
+.pv p { margin: 0; line-height: 1.55; }
+.pv a, .pv-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

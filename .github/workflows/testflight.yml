@@ -1,4 +1,4 @@
-# Ilovani GitHub'ning Mac'ida yig'ib, TestFlight'ga yuboradi. Faqat qo'lda ishga tushiriladi: Actions → TestFlight → Run workflow.
+# Ilovani GitHub'ning Mac'ida yig'ib, TestFlight'ga yuboradi (shu build'ni App Store'ga ham berish mumkin). Faqat qo'lda ishga tushiriladi: Actions → TestFlight → Run workflow.
 # Kerakli kalitlar (Settings → Secrets and variables → Actions):
 #   APPLE_TEAM_ID — Apple Developer → Membership details → Team ID
 #   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 — App Store Connect → Users and Access → Integrations → Team Keys.
@@ -65,7 +65,6 @@ jobs:
             <key>signingStyle</key><string>automatic</string>
             <key>teamID</key><string>$APPLE_TEAM_ID</string>
             <key>manageAppVersionAndBuildNumber</key><false/>
-            <key>testFlightInternalTestingOnly</key><true/>
           </dict></plist>
           PLIST
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportPath "$RUNNER_TEMP/export" \

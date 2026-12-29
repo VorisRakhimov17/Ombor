@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import Login from './Login.jsx';
+import Privacy from './Privacy.jsx';
 import SellerLayout from './seller/Layout.jsx';
 import Dashboard from './seller/Dashboard.jsx';
 import { SellerProducts, ProductEdit } from './seller/Products.jsx';
@@ -50,6 +51,7 @@ export default function App() {
       <ScrollTop />
       <Routes>
         <Route path="login" element={<Login />} />
+        <Route path="maxfiylik" element={<Privacy />} />
         <Route path="seller" element={<RequireSupplier />}>
           <Route element={<SellerLayout />}>
             <Route index element={<Pick phone={<SimpleHome />} desk={<Dashboard />} />} />
