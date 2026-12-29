@@ -6,7 +6,7 @@
   "android": { "backgroundColor": "#0b0c0f" },
   "ios": { "backgroundColor": "#0b0c0f", "contentInset": "never" },
   "plugins": {
-    "Keyboard": { "resize": "native", "style": "DARK", "autoBackdropColor": "auto" },
+    "Keyboard": { "resize": "none", "style": "DARK" },
     "SystemBars": { "insetsHandling": "css", "initialViewportFitValueHint": "cover", "style": "DARK" },
     "SplashScreen": { "launchAutoHide": false, "backgroundColor": "#0b0c0f", "showSpinner": false }
   }
