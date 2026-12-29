@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Icon } from './ui.jsx';
 
 // Murojaat uchun email (App Store tekshiruvchisi ham shu yerga qaraydi)
-const CONTACT = '';
+const CONTACT = 'vorisrakhimov17@gmail.com';
 const UPDATED = '2026-12-29';
 
 const UZ = [
