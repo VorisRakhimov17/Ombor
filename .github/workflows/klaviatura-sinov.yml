@@ -60,22 +60,23 @@ jobs:
           - inputText: '100000'
           - waitForAnimationToEnd
           - takeScreenshot: 3-narxi-raqamli
-          - scroll
+          - tapOn: { text: 'Yangi mahsulot', optional: true }
           - waitForAnimationToEnd
-          - takeScreenshot: 4-aylantirildi
-          - tapOn: 'Nechta juft bor?'
-          - waitForAnimationToEnd
-          - takeScreenshot: 5-tashqariga-bosildi
+          - takeScreenshot: 4-tashqariga-bosildi
+          - scrollUntilVisible: { element: 'Masalan: Qora', centerElement: true }
           - tapOn: 'Masalan: Qora'
           - inputText: Qora
           - waitForAnimationToEnd
-          - takeScreenshot: 6-rangi
+          - takeScreenshot: 5-rangi
+          - tapOn: { text: 'Saqlash', optional: true }
+          - waitForAnimationToEnd
+          - takeScreenshot: 6-saqlash
           F
           ../maestro/bin/maestro --device "$UDID" test f.yaml || { xcrun simctl io "$UDID" screenshot xato.png; ../maestro/bin/maestro --device "$UDID" hierarchy | head -300; exit 1; }
       - name: Rasmlar (jurnalga)
         if: always()
         run: |
-          cd out; for f in *.png; do sips -Z 900 -s format jpeg -s formatOptions 45 "$f" --out "${f%.png}.jpg" >/dev/null; echo "RASM-BOSH $f"; base64 -b 180 -i "${f%.png}.jpg" | sed 's/^/B64:/'; echo "RASM-OXIR"; done
+          cd out; find ~/.maestro . -name '[1-6]-*.png' -exec cp -n {} . \; 2>/dev/null; for f in *.png; do sips -Z 900 -s format jpeg -s formatOptions 45 "$f" --out "${f%.png}.jpg" >/dev/null; echo "RASM-BOSH $f"; base64 -b 180 -i "${f%.png}.jpg" | sed 's/^/B64:/'; echo "RASM-OXIR"; done
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: 'klaviatura-${{ matrix.v }}', path: out }
